@@ -4,8 +4,6 @@
 
 import uuid
 
-import pytest
-
 
 def register_and_login(client, username="tester", password="1234"):
     """小工具：注册并登录一个测试用户，返回带 token 的请求头。"""
@@ -132,8 +130,7 @@ def test_cannot_delete_others_record(client):
     assert res.status_code == 200
 
 
-# ---- 下面两个接口由陈梓东负责实现，实现好以后 pytest 会显示 XPASS（表示已通过），把 xfail 那一行删掉即可 ----
-@pytest.mark.xfail(reason="陈梓东待实现：PUT /api/users/me/goal（Issue #08）", strict=False)
+# ---- 下面两个接口由陈梓东实现（Issue #3 / #4，已合并进 main）----
 def test_update_goal(client):
     headers = register_and_login(client, "goal_" + uuid.uuid4().hex[:8])
     res = client.put("/api/users/me/goal", json={"daily_goal": 80}, headers=headers)
@@ -141,7 +138,6 @@ def test_update_goal(client):
     assert client.get("/api/users/me", headers=headers).json()["daily_goal"] == 80.0
 
 
-@pytest.mark.xfail(reason="陈梓东待实现：GET /api/stats/weekly（Issue #09）", strict=False)
 def test_weekly_stats(client):
     headers = register_and_login(client, "stat_" + uuid.uuid4().hex[:8])
     res = client.get("/api/stats/weekly", headers=headers)
