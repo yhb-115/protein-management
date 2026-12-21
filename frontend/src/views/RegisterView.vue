@@ -1,5 +1,5 @@
 <script setup>
-// 注册页（李乐，Issue #14）：照着 LoginView.vue 改的
+// 注册页（李乐，Issue #9）：照着 LoginView.vue 改的
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { authApi } from '../api'
@@ -8,6 +8,7 @@ const router = useRouter()
 
 const username = ref('')
 const password = ref('')
+const confirm = ref('')
 const error = ref('')
 const loading = ref(false)
 
@@ -17,10 +18,15 @@ async function handleRegister() {
     error.value = '请输入用户名和密码'
     return
   }
+  if (confirm.value !== password.value) {
+    error.value = '两次输入的密码不一致'
+    return
+  }
 
   loading.value = true
   try {
     await authApi.register(username.value.trim(), password.value)
+    alert('注册成功，请登录')
     router.push('/login')
   } catch (e) {
     error.value = e.message
@@ -50,6 +56,17 @@ async function handleRegister() {
           class="input"
           type="password"
           placeholder="请输入密码"
+          autocomplete="new-password"
+        />
+      </label>
+
+      <label class="field">
+        <span>确认密码</span>
+        <input
+          v-model="confirm"
+          class="input"
+          type="password"
+          placeholder="请再输入一次密码"
           autocomplete="new-password"
         />
       </label>
