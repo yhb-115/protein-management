@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# PyCharm / 编辑器
+.idea/
+.vscode/
+
+# 前端
+node_modules/
+dist/
+*.local
+
+# 环境变量与密钥
+.env
+.env.*
+!.env.example
+
+# 数据库文件（每个人本地运行 init_db.py 自己生成，不进 Git）
+database/protein.db
+database/*.db
+
+# 日志与系统文件
+*.log
+.DS_Store
+Thumbs.db

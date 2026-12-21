@@ -1,0 +1,1310 @@
+﻿════════════════════════════════════════════════════════════════════
+  A1 队「蛋白质管理」项目启动手册（TXT 版）
+  —— 每个人要做什么 + 照着一步步做的操作步骤 + 叶浩彬的实操教程
+════════════════════════════════════════════════════════════════════
+项目名称：大学生早餐蛋白质计算与评估系统（仓库名：protein-management）
+团队：A1 队 6 人（叶浩彬、陈梓东、何鑫培、罗巧敏、李乐、陈尔东）
+截止时间：2027-01-01（计划 12-30 发 v1.0.0，12-31 提交材料）
+手册生成：2026-12-21
+
+【最重要的一句话 · 文件夹结构】
+发到群里的「蛋白质管理 - 副本」文件夹里是 1 个主文件夹 + 6 个人名文件夹：
+    蛋白质管理 - 副本\
+    ├─ 00-主文件夹-项目框架\   ← 整个可运行的项目（代码、环境、启动脚本、手册、docs）；改代码都在这里
+    ├─ 01-叶浩彬\                ← 叶浩彬的任务说明书（任务说明.txt）
+    ├─ 02-陈梓东-后端接口\      ← 陈梓东的任务说明书（任务说明.txt）
+    ├─ 03-何鑫培-前端页面\      ← 何鑫培的任务说明书（任务说明.txt）
+    ├─ 04-罗巧敏-历史统计\      ← 罗巧敏的任务说明书（任务说明.txt）
+    ├─ 05-李乐-注册页\          ← 李乐的任务说明书（任务说明.txt）
+    └─ 06-陈尔东-测试文案\      ← 陈尔东的任务说明书（任务说明.txt）
+
+组员解压 zip 到桌面后：先打开写着自己名字的小文件夹 → 看里面的「任务说明.txt」。
+要改的代码文件都在 00-主文件夹-项目框架 里；本手册写的 backend\... frontend\... docs\...
+这些路径，都是相对 00-主文件夹-项目框架 说的。
+
+配套文档（都在 docs 文件夹）：
+    项目计划与分工.md  —— 完整版计划（本手册的"详细版"）
+    开发导读.md        —— 代码结构和"登录 5 步流程"讲解，看不懂代码时看它
+    团队分工看板.html  —— 双击用浏览器打开，可视化分工图 / 甘特图 / 文件归属图
+
+本手册目录
+    第 1 章  全队必读：谁负责什么、约定、小词典
+    第 2 章  每个人都要做的「通用准备」（约 20 分钟）
+    第 3 章  A 叶浩彬（队长）实操教程：GitHub 从零到发布
+    第 4 章  B 陈梓东：2 个后端接口 + 数据库设计文档
+    第 5 章  C 何鑫培：食物库页 + 目标设置页 + 页面状态检查
+    第 6 章  D 罗巧敏：历史统计页 + 文案协助
+    第 7 章  E 李乐：注册页
+    第 8 章  F 陈尔东：测试 + 需求说明 + 用户手册 + PPT + 视频
+    第 9 章  11 天日历（每天谁干什么）
+    第 10 章 常见问题速查（报错对照表）
+
+
+════════════════════════════════════════════════════════════════════
+ 第 1 章  全队必读
+════════════════════════════════════════════════════════════════════
+
+1.1  六个人分别负责什么（在后面找到自己的名字）
+
+  A 叶浩彬（队长 / 核心开发）
+      · 已做完：整个项目骨架（后端 10 个接口里做好 8 个，另 2 个留给陈梓东；前端登录页 + 今日记录页；测试、CI、文档模板）
+      · 接下来：建 GitHub 仓库、邀请组员、建任务单（Issue）、审每个人的 PR 并合并、
+        打版本（v0.1.0 / v1.0.0）、部署演示、最后打包提交
+      · 谁卡住超过 30 分钟，他直接帮改
+      · 教程：第 3 章（一步一步照做）
+
+  B 陈梓东（后端核心开发）
+      · 改 2 个文件：backend\app\routers\users.py、backend\app\routers\stats.py
+      · 改 1 个文档：docs\数据库设计.md
+      · 对应任务单：#08、#09、#10      教程：第 4 章
+
+  C 何鑫培（前端核心开发）
+      · 改 2 个文件：frontend\src\views\FoodsView.vue、SettingsView.vue
+      · 做页面检查：加载中 / 空数据 / 报错提示 + 截图
+      · 对应任务单：#11、#12、#13      教程：第 5 章
+
+  D 罗巧敏（前端核心开发，兼文案）
+      · 改 1 个文件：frontend\src\views\StatsView.vue（7 天柱状图）
+      · 协助做 PPT 美化、演示视频、演讲稿校对
+      · 对应任务单：#15、#16           教程：第 6 章
+
+  E 李乐（前端核心开发，任务最小）
+      · 改 1 个文件：frontend\src\views\RegisterView.vue（照着登录页改）
+      · 对应任务单：#14                教程：第 7 章
+
+  F 陈尔东（测试 + 文案，不写代码）
+      · 按清单做测试，填 docs\测试报告.md
+      · 写 docs\需求说明.md、docs\用户手册.md、做 PPT、演讲稿、演示视频
+      · 盯 GitHub Actions（CI）是绿勾还是红叉
+      · 对应任务单：#17、#18、#20、#21、#22、#23、#24、#25    教程：第 8 章
+
+1.2  三条全队约定（谁违反谁请奶茶）
+
+  1. 只改自己名下的文件。别人的文件再想改，也只在群里说，由负责人自己改。
+     每个文件最上面都有一段注释写着「谁的任务、步骤是什么」，就是你的任务书。
+  2. 永远不直接改 main 分支。每次干活都新建一个分支，改完提 PR（合并申请），
+     等叶浩彬点了同意才能合进 main。
+  3. 卡住超过 30 分钟就在群里 @叶浩彬，把报错截图 + 你已经试过什么发出来。不要硬扛。
+
+1.3  先认识 12 个词（以后每天都会看到）
+
+  · GitHub          放代码的网站。我们的代码放在上面，谁改了什么、什么时候改的都有记录。
+  · 仓库（repo）    项目在 GitHub 上的"网盘文件夹"，我们叫 protein-management。
+  · clone（克隆）    把 GitHub 上的仓库整个下载到自己电脑。
+  · 分支（branch）   从 main 复制出来的一条"你自己的小路"。在小路上随便改，不影响别人。
+  · main            主分支，永远是"能正常运行的版本"。受保护，谁都不能直接改。
+  · commit（提交）   把这次修改拍一张快照，并写一句说明（比如"完成注册页"）。
+  · push（推送）     把本地做好的提交上传到 GitHub。
+  · pull（拉取）     把 GitHub 上的最新代码下载到自己电脑。
+  · PR（Pull Request，合并请求）  "我改好了，请队长检查并合进 main"的申请单。
+  · Issue（任务单）  一件要做的事，带编号。比如 #14 = 注册页。
+                     PR 描述里写 Closes #14，合并后这个任务单会自动打勾关闭。
+  · CI（持续集成）   每次有人提 PR，GitHub 自动跑测试和构建。绿勾 = 通过，红叉 = 有错。
+  · Release / 标签   给某个版本拍张"定妆照"，比如 v1.0.0，老师一看就知道这是最终版。
+
+
+════════════════════════════════════════════════════════════════════
+ 第 2 章  每个人都要做的「通用准备」（约 20 分钟）
+════════════════════════════════════════════════════════════════════
+
+（叶浩彬：2.1、2.2 要做，2.3 跳过——你的文件夹就是源头，按第 3 章把它推上 GitHub 再发群里；
+  其他 5 人：2.1–2.7 都做。）
+
+── 2.1  装 Git（电脑里已经有的跳过）──────────────────────────────
+  1) 按 Win 键，输入 PowerShell，回车，打开黑色/蓝色命令行窗口，输入：  git --version
+     （本手册里所有命令都在这个窗口里敲，每敲一行按一次回车）
+     如果显示 git version 2.x.x 就说明已经装好了，跳到 2.2。
+  2) 没装的话：浏览器打开 https://git-scm.com/downloads/win
+     下载 "64-bit Git for Windows Setup"，双击，一路点 Next（全部保持默认），等它装完。
+  3) 关掉黑色窗口再重新打开（一定要重开），再输入 git --version 确认能看到版本号。
+
+── 2.2  设置你的名字和邮箱（每台电脑只做一次）────────────────────
+  在黑色窗口里输入（把内容换成你自己的）：
+      git config --global user.name "陈梓东"
+      git config --global user.email "你的邮箱@qq.com"
+  作用：以后你的每一次 commit 都会记上"是谁提交的"。
+
+── 2.3  把群里的项目包放到桌面（等叶浩彬把 zip 发到群里后）────────
+  1) 在微信 / QQ 里收到「蛋白质管理 - 副本.zip」→ 右键"另存为"到桌面 →
+     右键这个 zip → "全部解压缩" → 解压到桌面。
+     ⚠ 不要在聊天窗口里直接点开压缩包里的文件改，那样改了不保存！
+     解压后桌面上会有一个最外层文件夹：C:\Users\<你的电脑用户名>\Desktop\蛋白质管理 - 副本
+     里面是 1 个主文件夹（00-主文件夹-项目框架）+ 6 个写名字的小文件夹。
+  2) 先打开写着你名字的小文件夹 → 里面有一份「任务说明.txt」→ 先把它读完。
+  3) 进入「00-主文件夹-项目框架」→ 在空白处右键 → "在终端中打开"
+     （或地址栏输入 powershell 回车）→ 输入：
+         git status
+     · 显示 On branch main / nothing to commit, working tree clean
+       → 很好！项目包里已经带了 .git，可以直接用，跳到 2.4。
+     · 显示 fatal: not a git repository
+       → 说明发过来的压缩包没带上 .git（隐藏文件夹）。用备选方案：从 GitHub 克隆一份，
+         内容和项目包完全一样：
+             cd "$env:USERPROFILE\Desktop"
+             git clone https://github.com/<叶浩彬的GitHub用户名>/protein-management.git
+             cd protein-management
+         这个 protein-management 文件夹就相当于「00-主文件夹-项目框架」，
+         以后在它里面干活，手册里说"项目文件夹"都指它。
+  4) 第一次和 GitHub 打交道时会弹窗：点 "Sign in with your browser" → 浏览器里登录 GitHub
+     → 点 Authorize 同意。以后就不用再登了。
+     （前提：叶浩彬已经把你加进仓库 Collaborators，并且你点了 Accept invitation）
+
+── 2.4  首次安装环境（只做一次，约 1–8 分钟）──────────────────
+  1) 先确认电脑装了 Python 和 Node.js（PowerShell 里输入 python --version 和 node --version，
+     都有版本号就 OK）。没有的话：
+       Python：https://www.python.org/downloads/ 下载，安装第一页最下面一定要勾上
+               「Add python.exe to PATH」，再点 Install Now。
+       Node.js：https://nodejs.org/ 下载 LTS 版，一路 Next。
+  2) 打开 00-主文件夹-项目框架（在解压出来的「蛋白质管理 - 副本」里面），
+     双击「首次安装环境.bat」，等它跑完按任意键关闭。
+     项目包里其实已经带了 .venv 和 node_modules，这一步主要是核对；
+     如果它提示 .venv 坏了或它报错，脚本会自动重建 .venv（或手动删掉 .venv 再双击一次）。
+
+── 2.5  看效果（每次想看页面的时候都这样做）────────────────────
+  在 00-主文件夹-项目框架 里双击「一键预览.bat」→ 等几秒，会自动弹出浏览器 http://127.0.0.1:8000
+  → 用演示账号 demo / demo 登录 → 能看到「今日记录」页（进度条、添加食物）就成功了。
+  · 黑色窗口不要关，关了网站就停了；按 Ctrl+C 或直接关窗口就是停止。
+  · 页面还是旧的？按 Ctrl + F5 强制刷新。
+  · 只想改后端接口时用「开发模式-启动后端.bat」，改完自动重启，接口文档在 http://127.0.0.1:8000/docs
+
+── 2.6  每次做任务的 Git 五步（每天都要用）────────────────────
+  在黑色窗口里先进入项目文件夹（00-主文件夹-项目框架）：
+      cd "$env:USERPROFILE\Desktop\蛋白质管理 - 副本\00-主文件夹-项目框架"
+      （用备选方案克隆的组员改成：cd "$env:USERPROFILE\Desktop\protein-management"）
+  然后按顺序敲：
+      git checkout main                 （切到主分支）
+      git pull origin main              （拉最新代码）
+      git checkout -b feat/我的任务名    （新建自己的分支，例如 feat/chenzidong-goal）
+      ……（这里去改你的文件、自测）……
+      git add .                         （把改动放进待提交区）
+      git commit -m "feat: 完成xxx"     （拍快照，写说明）
+      git push -u origin feat/我的任务名（上传到 GitHub）
+
+  注意：git commit -m 后面的说明尽量用英文双引号包住中文，例如：
+      git commit -m "feat(users): 实现修改每日目标接口"
+  如果屏幕出现 warning: LF will be replaced by CRLF，不用管，是正常的。
+
+── 2.7  提 PR（合并申请）──────────────────────────────────
+  1) push 成功后，打开 GitHub 仓库网页，顶部会出现一条黄色提示条
+     「feat/xxx had recent pushes」→ 点右边的 Compare & pull request 按钮。
+  2) 标题：写一句你干了啥；描述框里写：
+        Closes #任务编号
+        改了什么：一两句话
+        怎么测的：贴自测截图或测试结果
+  3) 右边 Reviewers 点齿轮选叶浩彬的账号 → 点绿色 Create pull request → 完成。
+  4) 等叶浩彬合并。合并后回到黑色窗口：
+        git checkout main
+        git pull origin main
+        git branch -d feat/我的任务名
+
+  ★ 第一次练手 PR（任务单 #02，全员都做）：
+     打开 README.md，在「团队分工」表格里你自己那一行，在负责内容后面加上
+     （GitHub: @你的GitHub用户名），保存 → 按 2.6 提 PR，描述写 Closes #02。
+     目的只有一个：把 pull → 改 → commit → push → PR 整套流程走熟。
+
+── 2.8  提交前自查 4 件事 ────────────────────────────────
+  □ git status 里没有出现 .venv、node_modules、dist、protein.db、.idea（这些不该上传）
+  □ 只改了自己名下的文件（git status 会列出来改了哪些文件，自己看一眼）
+  □ 改完在浏览器里实际点过、看过效果，并截了图
+  □ PR 描述里写了 Closes #编号（不写的话任务单不会自动关闭）
+
+
+════════════════════════════════════════════════════════════════════
+ 第 3 章  A 叶浩彬（队长）实操教程：GitHub 从零到发布
+════════════════════════════════════════════════════════════════════
+
+你要做 10 步。每一步都写清楚了"在哪里、敲什么、看到什么算成功"。
+全部按顺序做，遇到问题先看每步下面的「⚠ 如果报错」，还不行就截图发给助手。
+
+──────────────────────────────────────────────
+ 3.1  注册 / 登录 GitHub（5 分钟）
+──────────────────────────────────────────────
+  1) 浏览器打开 https://github.com
+  2) 有账号就 Sign in；没有就 Sign up，用邮箱注册（会发验证码到邮箱），记住你的用户名。
+     用户名只允许英文、数字、短横线（例如 yehaobin）。
+  3) 记住：下面所有写「<你的用户名>」的地方，都要换成你真实的 GitHub 用户名。
+
+──────────────────────────────────────────────
+ 3.2  新建仓库（3 分钟）
+──────────────────────────────────────────────
+  1) 登录后点页面右上角「+」→ New repository
+  2) 逐项填写：
+     · Repository name（仓库名）：protein-management
+     · Description（描述）：大学生早餐蛋白质计算与评估系统（A1 队）
+     · 选 Public（公开，老师才能直接看到）
+     · 下面的 Add a README file、Add .gitignore、Choose a license —— 三个都不要勾！
+       （我们的文件夹里已经全都有了，勾了会冲突）
+  3) 点最下面绿色的 Create repository。
+  4) 新页面中间有一段「Quick setup」，复制里面的 HTTPS 地址：
+        https://github.com/<你的用户名>/protein-management.git
+     先粘贴到记事本里备用（注意结尾是 .git）。
+
+──────────────────────────────────────────────
+ 3.3  把主文件夹「00-主文件夹-项目框架」变成仓库并推上去（10 分钟）
+──────────────────────────────────────────────
+  1) 按 Win 键 → 输入 PowerShell → 回车（紫色/蓝色窗口），逐行输入（每行按回车）：
+        cd "C:\Users\96549\Desktop\蛋白质管理 - 副本\00-主文件夹-项目框架"
+        git config --global user.name "叶浩彬"
+        git config --global user.email "你的邮箱"
+        git init
+        git add .
+        git status
+  2) ★ 停下来，仔细看 git status 的输出：
+     · 应该看到一大串 new file: backend/...、new file: frontend/src/...、new file: docs/...
+       文件总数在五六十个左右都正常。
+     · 绝对不能出现 .venv/、node_modules/、frontend/dist/、database/protein.db、.idea/
+       如果出现了，先别 commit，截图发给助手。
+  3) 继续逐行输入：
+        git commit -m "chore: 项目初始脚手架（FastAPI 后端 + Vue3 前端 + 文档）"
+        git branch -M main
+        git remote add origin https://github.com/<你的用户名>/protein-management.git
+        git push -u origin main
+  4) 第一次 push 会弹出一个小窗口：点「Sign in with your browser」→ 浏览器里登录 GitHub →
+     点 Authorize 同意 → 回到窗口等它跑完。
+  5) 看到下面这样的字就成功了：
+        * [new branch]      main -> main
+        branch 'main' set up to track 'origin/main'
+  6) 刷新 GitHub 仓库页面：能看到 README 和 backend、frontend、database、docs 文件夹。
+  7) 点仓库顶部的 Actions → 看「CI」这次是否变成绿勾（推 main 会自动跑一次测试）。
+     绿勾 = 后端 12 条测试通过 + 前端构建成功。红叉就把红色报错截图发助手。
+
+  ⚠ 如果报错：
+    · "remote: Support for password authentication was removed"
+      → 别在窗口里输 GitHub 密码。重新 git push，等弹窗出来后点 Sign in with your browser，
+        在浏览器里登录并点 Authorize 同意。
+    · "fatal: remote origin already exists"
+      → 输入：git remote set-url origin https://github.com/<你的用户名>/protein-management.git 再 push。
+    · "failed to push some refs / updates were rejected"
+      → 说明远程仓库里已经有文件了（建仓库时不小心勾了 README）。
+        最简单的办法：去 GitHub 仓库 → Settings → 拉到最下面 Delete this repository 删掉，
+        重新按 3.2 建一个（什么都不勾），再 git push -u origin main。
+    · "Could not resolve host: github.com" 或连接超时
+      → 换手机热点再试；或等一会儿重试。
+
+──────────────────────────────────────────────
+ 3.4  邀请 5 位组员，并把「项目包」发到群里（10 分钟）
+──────────────────────────────────────────────
+  1) 让组员先自己注册 GitHub 账号（https://github.com → Sign up），把用户名发给你。
+  2) 进入仓库 → 顶部 Settings → 左侧找 Collaborators（有的版本叫 Access / Manage access）
+     → 点 Add people → 输入组员的用户名或邮箱 → 发送邀请。
+  3) 组员在自己的 GitHub 通知 / 邮箱里点 Accept invitation 接受（必须接受才能推代码）。
+  4) ★ 关键：等 3.3 推送成功之后，再把整个项目包发到群里！
+     回到桌面 → 右键「蛋白质管理 - 副本」（也就是装着 00-主文件夹 + 6 个人名文件夹的最外层）
+     →「压缩为 ZIP 文件」（Windows 自带；或用 7-Zip / Bandizip / WinRAR 右键"添加到压缩包"），
+     得到一个约 40 MB 的「蛋白质管理 - 副本.zip」→ 直接发到小组群（整个文件夹 135 MB 左右，
+     压缩后实测只有 39 MB 左右；Windows 自带压缩会把 .git、.github 这些隐藏文件夹一起压进去）。
+     为什么必须先推送再发：这样 zip 里带着 .git 隐藏文件夹，组员解压后能直接
+     git pull / 开分支 / git push，和你的 GitHub 仓库自动同步（见手册 2.3）。
+     发之前自检：把 zip 复制到桌面别处解压试一下 → 进入解压出来的
+     00-主文件夹-项目框架 里打开终端输 git status → 能看到 "On branch main" 就说明 .git 带上了。
+  5) 在群里补一句："压缩包解压到桌面 → 各自打开写着自己名字的小文件夹看「任务说明.txt」；
+     GitHub 仓库链接：……"
+
+──────────────────────────────────────────────
+ 3.5  设置 main 分支保护（5 分钟）
+──────────────────────────────────────────────
+  作用：防止组员（和未来的你）手滑直接改 main。
+  1) 仓库 → Settings → 左侧 Rules（有的叫 Branches）→ Rulesets → New ruleset → New branch ruleset
+  2) Ruleset name：保护 main
+  3) Enforcement status：Active（启用）
+  4) Target branches → Add target → Include default branch（选 main）
+  5) 勾选：
+     ☑ Restrict deletions（禁止删分支）
+     ☑ Block force pushes（禁止强推）
+     ☑ Require a pull request before merging（必须走 PR 才能合进 main）
+        └ Require approvals 填 1（至少 1 人同意）
+     ☐ Require status checks to pass（这个先不勾，等第一次 PR 跑过 CI 后再回来加，
+        到时候在搜索框里勾选「后端测试（pytest）」和「前端构建（npm run build）」两个名字）
+  6) 点最下面 Create → 保存成功。
+
+──────────────────────────────────────────────
+ 3.6  建 Issues 任务单 + 看板（15 分钟）
+──────────────────────────────────────────────
+  作用：Issue 就是"任务单"，谁干什么一清二楚；组员 PR 里写 Closes #编号，合并后自动关闭。
+  1) 仓库顶部 → Issues → 点 New issue。
+  2) 每个任务单按下表填写（标题可直接复制）；右侧 Assignees 选负责人；
+     Labels 可以先建 6 个：A-叶浩彬、B-陈梓东、C-何鑫培、D-罗巧敏、E-李乐、F-陈尔东。
+  3) 任务单正文统一用这个模板（复制后改两行）：
+        【要做什么】一句话说明
+        【涉及文件】只改这些文件：……
+        【验收标准】……
+        【提交要求】PR 描述写 Closes #编号，并贴自测截图
+  4) 必建的 19 个（后面 #01–#07 是已完成的脚手架，有空再补建然后直接点 Close）：
+
+      #08  实现修改每日目标接口 PUT /api/users/me/goal       负责人 陈梓东  12-24
+      #09  实现最近 7 天统计接口 GET /api/stats/weekly       负责人 陈梓东  12-24
+      #10  完善数据库设计文档 docs/数据库设计.md             负责人 陈梓东  12-24
+      #11  食物库页 FoodsView.vue（搜索 + 分类 + 表格）      负责人 何鑫培  12-24
+      #12  目标设置页 SettingsView.vue（显示用户 + 改目标）  负责人 何鑫培  12-25
+      #13  页面状态检查：加载 / 空数据 / 错误提示 + 截图     负责人 何鑫培  12-25
+      #14  注册页 RegisterView.vue（照 LoginView 改）        负责人 李乐    12-23
+      #15  历史统计页 StatsView.vue（7 天柱状图）            负责人 罗巧敏  12-25
+      #16  文案协助：PPT 美化 + 演示视频 + 演讲稿校对        负责人 罗巧敏  12-29
+      #17  按测试用例清单执行测试并填写 docs/测试报告.md     负责人 陈尔东  12-26
+      #18  盯 GitHub Actions 结果并反馈报错                  负责人 陈尔东  全程
+      #19  部署后冒烟测试 + 部署记录                         负责人 陈尔东  12-27
+      #20  README 文字与截图核对                             负责人 陈尔东  12-29
+      #21  编写 docs/需求说明.md                             负责人 陈尔东  12-24
+      #22  编写 docs/用户手册.md                             负责人 陈尔东  12-29
+      #23  答辩 PPT + 演讲稿                                 负责人 陈尔东  12-30
+      #24  演示视频 1–2 分钟                                 负责人 陈尔东  12-29
+      #25  看板维护、体验测试提 bug                         负责人 陈尔东  全程
+      #26  CHANGELOG + v1.0.0 Release + 最终提交包           负责人 叶浩彬  12-30
+
+      （可选的脚手架单，建完直接点 Close issue 当已完成记录：
+        #01 仓库与项目模板  #02 全员练手 PR  #03 后端骨架  #04 数据库与初始化脚本
+        #05 认证接口  #06 食物库/今日记录接口  #07 前端工程/登录页/今日页/CI）
+
+  5) 看板（可选，5 分钟）：仓库顶部 → Projects → New project → 选 Board（看板）模板 →
+     名字写「A1 队冲刺看板」→ 里面会自动出现 Todo / In Progress / Done 三列 →
+     点 Add item → 输入 #08 这样就能把任务单加进看板；组员做完自己把卡片拖到 Done。
+  6) 把每个组的 Issue 编号发到群里：陈梓东 #08 #09 #10；何鑫培 #11 #12 #13；
+     罗巧敏 #15 #16；李乐 #14；陈尔东 #17 #18 #19 #20 #21 #22 #23 #24 #25；你自己 #26。
+
+──────────────────────────────────────────────
+ 3.7  审 PR 的标准动作（收到组员 PR 后照着做，每个 5–10 分钟）
+──────────────────────────────────────────────
+  第 1 步  看改动范围
+    仓库 → Pull requests → 点进去 → Files changed。
+    确认他只改了自己名下的文件（比如李乐只该动 RegisterView.vue）；
+    如果改了别人的文件，在评论里说「请还原 xx 文件」。
+
+  第 2 步  看 CI 是不是两个绿勾
+    PR 页面最下方 Checks 区：「后端测试（pytest）」和「前端构建（npm run build）」。
+    红叉 → 点 Details 看红色报错，把报错那几行发给组员让他改（或者你直接帮他改）。
+
+  第 3 步  本机亲自验一遍（推荐每个都做）
+    在 PowerShell 里：
+        cd "C:\Users\96549\Desktop\蛋白质管理 - 副本\00-主文件夹-项目框架"
+        git fetch origin
+        git checkout origin/feat/xxx        （xxx 是组员的分支名，在 PR 页面能看到）
+    然后跑测试和构建：
+        cd backend
+        ..\.venv\Scripts\python.exe -m pytest -q
+        cd ..\frontend
+        npm run build
+        cd ..
+    再双击「一键预览.bat」（如果之前已经开着 8000 端口，先把旧黑窗口关掉），到浏览器里点对应功能：
+        · 陈梓东 #08：http://127.0.0.1:8000/docs → Authorize 填 token →
+          PUT /api/users/me/goal 传 {"daily_goal": 80} → 再 GET /api/users/me 看是不是 80
+        · 陈梓东 #09：/docs → GET /api/stats/weekly → 返回 7 条
+        · 何鑫培 #11：登录后点「食物库」→ 应有 51 条；搜「羊肉」剩 1 条；选「水产类」剩 13 条
+        · 何鑫培 #12：点「目标设置」→ 改 80 保存 → 回首页看目标变 80
+        · 李乐 #14：打开 /register 注册一个 newuser / 1234 → 跳到登录页 → 能登录
+        · 罗巧敏 #15：点「历史统计」→ 7 根柱子 + 目标横线 + 下面 7 行表格
+    验完记得回到主分支：
+        git checkout main
+
+  第 4 步  通过 → 点 Approve → 点 Merge pull request → Confirm merge → Delete branch（删掉已合并分支）
+    再回到本机更新代码：
+        git checkout main
+        git pull origin main
+
+  第 5 步  不通过 → 点 Files changed → 在有问题的那一行点「+」写评论说清楚（哪一行、什么现象、怎么改）
+    → 点 Review changes → 选 Request changes → Submit review。等组员改完推上来再看。
+
+  小提示：组员忘了写 Closes #编号 → 你点 PR 标题右边 Edit 自己加上，或合并后手动去 Issue 点 Close。
+
+──────────────────────────────────────────────
+ 3.8  你自己的代码收尾清单（在合并组员 PR 的间隙做）
+──────────────────────────────────────────────
+  □ 陈梓东 #08 合并后：打开 backend/tests/test_api.py，把 test_update_goal 上面那行
+     @pytest.mark.xfail(...) 删掉；#09 合并后同样删掉 test_weekly_stats 上面的 xfail 行。
+     然后跑 pytest 应该 14 passed。提交到一个分支（如 feat/a-remove-xfail）走 PR 合并。
+  □ 测试中发现的其他 bug：谁负责的页面谁修，修不动你直接修（你是兜底）。
+  □ 12-29 前：README 顶部版本徽章 v0.1.0--scaffold 改成 v1.0.0--stable（可选）；
+     核对「功能清单」表格状态为 ✅；确认 docs 里所有 TODO 字样都被负责人清掉了。
+  □ CHANGELOG.md 里给 v0.1.0 和 v1.0.0 各加一段：新增 / 修复 / 组员贡献。
+
+──────────────────────────────────────────────
+ 3.9  发版本（打标签 + Release）
+──────────────────────────────────────────────
+  两个时间点：12-25 晚打 v0.1.0（全部功能跑通）；12-30 打 v1.0.0（最终版）。
+  步骤（在 PowerShell，项目文件夹里）：
+        cd "C:\Users\96549\Desktop\蛋白质管理 - 副本\00-主文件夹-项目框架"
+        git checkout main
+        git pull origin main
+        git tag -a v0.1.0 -m "v0.1.0：全部页面与接口跑通"
+        git push origin v0.1.0
+  然后打开 GitHub 仓库 → 右侧 Releases → Draft a new release：
+     · Choose a tag：选 v0.1.0
+     · Release title：v0.1.0 首个可演示版本
+     · Describe this release：写三行——① 这版有什么（登录/注册/今日记录/食物库/目标设置/历史统计）
+       ② 怎么运行（双击 首次安装环境.bat，再双击 一键预览.bat）
+       ③ 致谢：陈梓东、何鑫培、罗巧敏、李乐、陈尔东
+     · 点 Publish release。
+  v1.0.0 同理（12-30）：说明里加「修复的问题」一栏；标签换成 v1.0.0。
+
+──────────────────────────────────────────────
+ 3.10  部署 / 演示（12-27）
+──────────────────────────────────────────────
+  方案一（零成本，推荐）：同一 WiFi 下局域网演示
+    1) 双击过「一键预览.bat」的那个黑窗口先关掉。
+    2) PowerShell 里：
+        cd "C:\Users\96549\Desktop\蛋白质管理 - 副本\00-主文件夹-项目框架\backend"
+        ..\.venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+    3) 另开一个 PowerShell 输入 ipconfig → 找到「IPv4 地址」，例如 192.168.1.23。
+    4) 让老师/同学连同一个 WiFi，浏览器打开：http://192.168.1.23:8000
+       （第一次启动时 Windows 防火墙会弹窗，勾「专用网络」→ 允许访问）
+    5) 不行就把防火墙临时关掉再试；再不行就换方案三录屏。
+  方案二（可选，公网访问，折腾度高）：
+    买一台便宜云服务器（学生机，2 核 2G，Ubuntu 22.04）→ 把代码传上去 → 装 Python/Node →
+    跑 首次安装环境 → npm run build → 用 nohup 或 systemd 让 uvicorn --host 0.0.0.0 常驻 →
+    云控制台安全组放行 8000 端口。这一块比较硬，做到那天叫上助手一步步带你敲。
+  方案三（保底）：完整演示视频（陈尔东 / 罗巧敏录）+ 本机演示，答辩现场播视频。
+
+──────────────────────────────────────────────
+ 3.11  12-31 打包提交（30 分钟）
+──────────────────────────────────────────────
+  1) 在 GitHub 仓库右侧 Releases 确认 v1.0.0 已发布。
+  2) 在桌面新建文件夹「A1队-蛋白质管理系统-期末提交-20261231」，里面放：
+        · 提交说明.txt（第一行写 GitHub 仓库链接；第二行写演示方式；第三行写 6 人分工）
+        · docs 里的：需求说明.md、数据库设计.md、测试报告.md、用户手册.md、项目计划与分工.md
+        · 答辩PPT.pptx、演讲稿.docx、演示视频.mp4
+        · 团队分工看板.html
+        （不要放 .venv、node_modules，太大了；源码以 GitHub 仓库为准，可另附一个 zip）
+  3) 整个文件夹压缩成 zip，12-31 23:00 前发给老师 / 交到老师指定位置。
+  4) 在群里让每个人确认一次。
+
+──────────────────────────────────────────────
+ 3.12  你每天的固定 10 分钟（12-21 → 12-31，不用开会）
+──────────────────────────────────────────────
+  · 早上：点开 GitHub → Issues 看谁接了哪条、看板卡片有没有动。
+  · 白天：群里有人 @ 你，30 分钟内回一句（哪怕只是"我晚上看"）。
+  · 晚上：翻一下群的聊天记录，看有没有人发 PR / 问问题 → 把当天所有新 PR 审完、合掉；
+    合不掉的在 PR 里写清原因和下一步；谁卡住了就回他一句。
+  · 你自己改代码也走分支 + PR（哪怕是你自己的仓库），给别人做榜样。
+
+
+════════════════════════════════════════════════════════════════════
+ 第 4 章  B 陈梓东：2 个后端接口 + 数据库设计文档
+════════════════════════════════════════════════════════════════════
+
+你只改 3 个文件：
+    backend\app\routers\users.py    （任务 1，Issue #08）
+    backend\app\routers\stats.py    （任务 2，Issue #09）
+    docs\数据库设计.md               （任务 3，Issue #10）
+先做完第 2 章通用准备（解压项目包 + 首次安装环境 + 一键预览 能打开页面）。
+
+══════════════════════════════════════════════════════════
+【任务 B-1】Issue #08  修改每日目标接口  PUT /api/users/me/goal
+  截止：12-24        难度：★★
+══════════════════════════════════════════════════════════
+步骤 1  开分支（PowerShell，先 cd 进项目文件夹「00-主文件夹-项目框架」）
+        git checkout main
+        git pull origin main
+        git checkout -b feat/chenzidong-goal
+
+步骤 2  用 PyCharm 打开 00-主文件夹-项目框架（File → Open → 选它），
+        在左边依次展开 backend → app → routers → 双击 users.py，把整个文件读一遍。
+        （文件最上面有一段 TODO(陈梓东) 的注释，那就是写给你的任务书）
+
+步骤 3  改两处：
+
+        (1) 在文件顶部找到：
+                from ..deps import get_current_user
+            在它下面加一行：
+                from ..db import get_conn
+
+        (2) 找到文件最后三行：
+                @router.put("/me/goal", summary="...")
+                def update_goal(body: GoalIn, user: dict = Depends(get_current_user)):
+                    raise HTTPException(status_code=501, detail="该接口由陈梓东负责实现（见 Issue #08）")
+
+            把 raise HTTPException(...) 那一整行删掉，换成下面这几行（注意缩进 4 个空格）：
+
+                    conn = get_conn()
+                    try:
+                        conn.execute(
+                            "UPDATE users SET daily_goal = ? WHERE id = ?",
+                            (body.daily_goal, user["id"]),
+                        )
+                        conn.commit()
+                    finally:
+                        conn.close()
+                    return {"id": user["id"], "username": user["username"], "daily_goal": body.daily_goal}
+
+        每一行在干嘛（一定要看懂）：
+        · conn = get_conn()       打开数据库连接（db.py 里写好的工具函数）
+        · conn.execute(sql, 参数)  执行 SQL。UPDATE users SET daily_goal = ? WHERE id = ?
+                                  意思是「把 id 等于 ? 的那个用户的 daily_goal 改成 ?」。
+                                  两个 ? 按顺序被后面的元组 (body.daily_goal, user["id"]) 填上：
+                                  第一个 ? 是新目标（前端传来的），第二个 ? 是当前登录用户的编号。
+                                  必须用 ? 占位，不能直接拼字符串，这是为了防止 SQL 注入。
+        · conn.commit()           提交！数据库的增删改必须 commit 才会真正保存（和你在学习
+                                  版里写的一样，忘了 commit 就白改了）
+        · finally: conn.close()   不管成功失败都把连接关掉，不浪费资源
+        · return {...}            返回 JSON 给前端：id、用户名、新的目标值
+        （顶部 import 里的 HTTPException 没用了，留着不删也不影响运行。）
+
+步骤 4  自测（两种方式都做，第一种截图留着贴 PR）
+
+        方式一：自动测试 pytest
+            cd backend
+            ..\.venv\Scripts\python.exe -m pytest -q
+            原来显示 12 passed, 2 xfailed；现在应该变成  13 passed, 1 xfailed
+            （test_update_goal 从 xfail 变成 XPASS = 你写对了）。截图！
+            ★ 不要改 backend\tests\test_api.py，那是队长的文件，合并后由他删 xfail 标记。
+
+        方式二：网页里手动点
+            1) 双击「开发模式-启动后端.bat」（黑窗口别关）
+            2) 浏览器打开 http://127.0.0.1:8000/docs
+            3) 点开 POST /api/auth/login → Try it out → 请求体改成
+               {"username": "demo", "password": "demo"} → Execute
+               → 在下面 Response body 里复制 access_token 引号里那一长串
+            4) 页面右上角 Authorize → 粘贴 token → Authorize → Close
+            5) 点开 PUT /api/users/me/goal → Try it out → 填 {"daily_goal": 80} → Execute
+               → 应显示 200，返回里 daily_goal 是 80
+            6) 点开 GET /api/users/me → Try it out → Execute → 看 daily_goal 是不是 80
+            7) 测完改回 60：再调一次 PUT /api/users/me/goal，填 {"daily_goal": 60}
+
+步骤 5  提交 + 提 PR
+            git status
+            git add backend/app/routers/users.py
+            git commit -m "feat(users): 实现修改每日目标接口"
+            git push -u origin feat/chenzidong-goal
+        打开 GitHub 仓库 → 点黄色条的 Compare & pull request →
+        标题：feat(users): 实现修改每日目标接口
+        描述：
+            Closes #08
+
+            改了什么：users.py 的 update_goal 加上 UPDATE 语句
+            怎么测的：pytest 13 passed, 1 xfailed（见截图）；/docs 里 PUT 80 后 GET /api/users/me 返回 80
+        → Reviewers 选叶浩彬 → Create pull request → 等合并。把 PR 链接和截图发群里。
+
+步骤 6  合并后收尾
+            git checkout main
+            git pull origin main
+            git branch -d feat/chenzidong-goal
+
+══════════════════════════════════════════════════════════
+【任务 B-2】Issue #09  最近 7 天统计接口  GET /api/stats/weekly
+  截止：12-24        难度：★★★（等 B-1 合并后再开始）
+══════════════════════════════════════════════════════════
+步骤 1  开新分支
+        git checkout main
+        git pull origin main
+        git checkout -b feat/chenzidong-weekly
+
+步骤 2  打开 backend\app\routers\stats.py，把整个文件改成下面这样（顶部 import 一起补上）：
+
+        """统计接口：最近 7 天每天摄入量（陈梓东，Issue #09）。"""
+
+        import datetime as dt
+
+        from fastapi import APIRouter, Depends
+
+        from ..db import get_conn
+        from ..deps import get_current_user
+
+        router = APIRouter(prefix="/api/stats", tags=["统计"])
+
+
+        @router.get("/weekly", summary="最近 7 天每天的蛋白质摄入总量")
+        def weekly_stats(end: str | None = None, user: dict = Depends(get_current_user)):
+            # 1. 算日期：end 不传就是今天；days 是从早到晚 7 个日期字符串
+            end_day = dt.date.fromisoformat(end) if end else dt.date.today()
+            days = [(end_day - dt.timedelta(days=i)).isoformat() for i in range(6, -1, -1)]
+
+            # 2. 查数据库：按日期分组，把每天所有记录的蛋白质加起来
+            conn = get_conn()
+            try:
+                rows = conn.execute(
+                    """
+                    SELECT r.record_date, ROUND(SUM(r.weight * f.protein_per_100g / 100.0), 2) AS total
+                    FROM intake_records r
+                    JOIN foods f ON f.id = r.food_id
+                    WHERE r.user_id = ? AND r.record_date BETWEEN ? AND ?
+                    GROUP BY r.record_date
+                    """,
+                    (user["id"], days[0], days[-1]),
+                ).fetchall()
+            finally:
+                conn.close()
+
+            # 3. 查出来的行变成 {日期: 总量}，没有记录的日期补 0.0
+            totals = {row["record_date"]: row["total"] for row in rows}
+            items = [{"date": d, "total_protein": totals.get(d, 0.0)} for d in days]
+            return {"items": items, "goal": user["daily_goal"]}
+
+        逐段解释（看不懂的地方对照文件顶部注释）：
+        · import datetime as dt —— Python 自带的日期库，不用 pip 装。用来算 7 天是哪几天。
+        · end_day —— 截止日期：URL 里传了 end=2026-12-20 就用它，没传就用今天。
+        · days —— 列表推导式：range(6, -1, -1) 得到 6、5、4、3、2、1、0，分别往前减 0~6 天，
+          再 .isoformat() 变成 "2026-12-15" 这种字符串，顺序是从早到晚，正好 7 个。
+        · SQL 里：
+            JOIN foods f ON f.id = r.food_id   把记录表和食物表连起来，才能用食物表里的 protein_per_100g
+            weight * protein_per_100g / 100.0  这一条记录含多少克蛋白质
+            SUM(...)                           同一天的多条记录加起来
+            AS total                           给这一列起个名字，后面用 row["total"] 取
+            WHERE r.user_id = ? AND r.record_date BETWEEN ? AND ?   只看自己的、只看这 7 天
+            GROUP BY r.record_date             按日期分组，一天一组
+            ROUND(..., 2)                      保留 2 位小数
+        · ? 占位符按顺序被 (user["id"], days[0], days[-1]) 替换，防 SQL 注入。
+        · totals = {row["record_date"]: row["total"] for row in rows}  查出来的是"有记录的日子"，
+          做成字典方便查。items 按 days 的顺序逐天取，字典里没有的那天用 0.0 补上。
+        · 最后返回 {"items": 7 条, "goal": 当前用户的目标}，前端罗巧敏的柱状图就吃这份数据。
+
+步骤 3  自测
+        · pytest：cd backend → ..\.venv\Scripts\python.exe -m pytest -q
+          应看到 14 passed（队长若已删 xfail）或 12 passed, 2 xpassed。截图。
+        · /docs：Authorize 后调 GET /api/stats/weekly → 返回 items 正好 7 条，
+          最后一条的 date 是今天；每条都有 date 和 total_protein 两个字段。
+        · 填 end=2026-12-20 再来一次，看日期是不是从 12-14 到 12-20。
+        · 可以在网页「今日记录」里加一条今天的记录（比如羊肉 200g），再调这个接口，
+          看今天那条 total_protein 有没有变成 41.0。
+
+步骤 4  提交 PR：标题 feat(stats): 实现最近 7 天统计接口，描述写 Closes #09 + 两张截图。
+        合并后收尾命令同上（git checkout main → git pull → git branch -d）。
+
+══════════════════════════════════════════════════════════
+【任务 B-3】Issue #10  完善 docs/数据库设计.md
+  截止：12-24        难度：★（不写代码，写文档）
+══════════════════════════════════════════════════════════
+步骤 1  开分支：git checkout main → git pull origin main → git checkout -b docs/chenzidong-db
+步骤 2  用 PyCharm 打开 docs\数据库设计.md，从头读一遍（里面已经写好大部分，标 TODO 的地方是你要补的）：
+        (1) 第 6 节「截图」：打开 DB Browser for SQLite（下载：https://sqlitebrowser.org/dl/ ，
+            选 Windows 的 .zip 或标准安装包；也可以直接用 PyCharm 里的 SimpleSqliteBrowser 插件）
+            → File → Open Database → 选 database\protein.db → 分别点 foods、users、intake_records
+            三张表 → 把 foods 表显示 51 行的那一页截图。
+            → 回到 PyCharm，在文档第 6 节 TODO 那一行下面 Ctrl+V 粘贴图片。
+        (2) 在第 4 节「重要设计说明」末尾，用你自己的话加 2–3 句：
+            为什么 intake_records 表要存 user_id 和 food_id 这两个外键？（提示：记录要说明
+            "是谁吃的"和"吃的是什么"，用编号引用 users 和 foods 表，而不是把名字抄一遍。）
+步骤 3  提交 PR：git add docs/数据库设计.md → git commit -m "docs(db): 完善数据库设计文档"
+        → git push -u origin docs/chenzidong-db → PR 标题 docs(db): 完善数据库设计文档，描述 Closes #10 + 截图。
+
+══════════════════════════════════════════════════════════
+B 的验收清单（全部打勾才算完成）
+  □ pytest 在合并前显示 test_update_goal 和 test_weekly_stats 都通过（XPASS / passed）
+  □ /docs 里 PUT /api/users/me/goal 和 GET /api/stats/weekly 都返回 200 且数据正确
+  □ 只改了 users.py、stats.py、数据库设计.md 三个文件
+  □ 3 个 PR 都写了 Closes #编号，描述里贴了截图
+  □ 数据库设计文档里没有残留「TODO」字样
+卡住了：先把报错原文 + 你的代码整个复制给 AI 问「这个报错什么意思，怎么改」；
+30 分钟没解决，群里 @叶浩彬，发报错截图 + 你试过什么。
+
+
+════════════════════════════════════════════════════════════════════
+ 第 5 章  C 何鑫培：食物库页 + 目标设置页 + 页面状态检查
+════════════════════════════════════════════════════════════════════
+
+你只改 2 个文件：
+    frontend\src\views\FoodsView.vue      （任务 1，Issue #11）
+    frontend\src\views\SettingsView.vue   （任务 2，Issue #12）
+另外做一次页面检查（任务 3，Issue #13）。
+先做完第 2 章通用准备。
+
+【先花 15 分钟读 3 个参考文件】（后面写代码全靠照它们的样子）
+    · frontend\src\views\TodayView.vue    看整体结构：<script setup> → ref 变量 → async 函数
+                                          → try/catch/finally → onMounted → <template>
+    · frontend\src\components\IntakeList.vue  看表格怎么写：<table class="list">、<tr v-for>、{{ item.xxx }}
+    · frontend\src\views\LoginView.vue    看输入框 + 按钮 + 出错提示怎么写
+    · 样式：直接用 styles.css 里已经写好的 class，不要自己写颜色和大小：
+      card（白卡片）  field（输入框外面那圈标签）  input（输入框）  btn（绿按钮）
+      list（表格）    muted（灰色小字）  error-box（红色错误框）  ok-box（绿色成功框）
+      empty（空数据提示）  todo（黄色任务提示框，做完要删掉）
+
+【开发时怎么边改边看】（比 一键预览 快，改完保存浏览器自动刷新）
+    1) 双击「开发模式-启动后端.bat」（黑窗口 1，别关）
+    2) 双击「开发模式-启动前端.bat」（黑窗口 2，别关）
+    3) 浏览器打开 http://localhost:5173 → demo / demo 登录
+    4) 改完 .vue 文件按 Ctrl+S，浏览器自己刷新
+    ⚠ 不要再双击「一键预览.bat」，8000 端口会被占用。
+
+══════════════════════════════════════════════════════════
+【任务 C-1】Issue #11  食物库页（搜索 + 分类筛选 + 表格）
+  截止：12-24        难度：★★☆
+══════════════════════════════════════════════════════════
+步骤 1  开分支
+        git checkout main
+        git pull origin main
+        git checkout -b feat/he-xinpei-foods
+
+步骤 2  PyCharm 打开 frontend\src\views\FoodsView.vue，把顶部注释读完。
+        关键信息：import { foodApi } from '../api'，然后
+            const data = await foodApi.list(keyword.value, category.value)
+        返回的 data 长这样（注释里也有）：
+            { total: 51,
+              items: [{ id: 1, name: '牛肉(瘦)', category: '肉类及禽类', protein_per_100g: 20.3 }, ...],
+              categories: ['水果类', '水产类', ...] }
+
+步骤 3  让 AI 写完整代码（你不用从零想）：
+        把 FoodsView.vue 的全部内容复制，发给 AI，再加上这段话：
+
+        ------------------------------------------------------
+        你是 Vue3 老师，我是初学者。请严格按上面文件顶部注释的要求，帮我写
+        frontend/src/views/FoodsView.vue 的完整代码（<script setup> 和 <template> 都要）。
+
+        要求：
+        1. 只 import vue 的 ref、onMounted 和 '../api' 里的 foodApi，不要新增任何依赖；
+        2. 样式只用 styles.css 里已有的 class：card、field、input、btn、list、muted、empty、error-box；
+        3. 响应式变量：keyword('')、category('')、foods([])、categories([])、loading(true)、error('')；
+        4. 写 async function loadFoods()：try 里调 foodApi.list(keyword.value, category.value)，
+           把 data.items 存进 foods、data.categories 存进 categories，清空 error；
+           catch (e) 把 e.message 存进 error；finally 里 loading = false；
+        5. onMounted(() => loadFoods()) 打开页面自动加载；
+        6. 模板：标题「食物库」→ 搜索输入框 v-model="keyword"
+           + 分类下拉 v-model="category"（v-for 渲染 categories，第一项 value="" 显示「全部分类」）
+           + 一个「搜索」按钮 @click="loadFoods"（回车提交也要能搜）
+           + 加载中显示「加载中…」+ 出错显示 error-box + 没结果显示「没有找到相关食物」
+           + 表格三列：名称 / 分类 / 每 100g 蛋白质(g)，用 <table class="list">；
+        7. 请给我完整可复制的文件内容，并在代码后面逐段解释每一段的作用。
+        ------------------------------------------------------
+
+        AI 给的代码如果跑到浏览器里报错（F12 → Console 看红字），
+        把红字和代码一起再发给 AI：「报错了：…… 请修正后给我完整文件」。
+
+步骤 4  把 AI 给的完整代码粘贴覆盖 FoodsView.vue 的全部内容，Ctrl+S 保存，
+        浏览器打开 http://localhost:5173/foods，逐条验证（全打勾才继续）：
+
+        □ 一进页面就显示 51 条食物，三列表头：名称 / 分类 / 每 100g 蛋白质(g)
+        □ 关键词输入「羊肉」→ 点搜索（或按回车）→ 只剩 1 条「羊肉」
+        □ 清空关键词，分类选「水产类」→ 点搜索 → 剩 13 条
+        □ 分类选回「全部分类」→ 又回到 51 条
+        □ 搜索「zzz」→ 出现空数据提示（不是空白，也不是报错）
+        □ 刷新页面，不用点任何按钮就直接看到 51 条
+        □ 按 F12 → Ctrl+Shift+M 切到手机宽度 375px，表格没超出屏幕
+        □ 如果打开 8000 端口的一键预览看不到变化 → 重新双击 一键预览.bat（会重新打包）
+
+步骤 5  提交 PR
+        git status                                  （确认只改了 FoodsView.vue）
+        git add frontend/src/views/FoodsView.vue
+        git commit -m "feat(foods): 实现食物库搜索、分类筛选页面"
+        git push -u origin feat/he-xinpei-foods
+        GitHub → Compare & pull request →
+        标题：feat(foods): 实现食物库搜索、分类筛选页面
+        描述：Closes #11 + 改了什么 + 怎么测的 + 贴 2 张截图（51 条总览、搜「羊肉」的结果）
+        → Reviewers 选叶浩彬 → Create pull request。合并后：git checkout main && git pull origin main。
+
+══════════════════════════════════════════════════════════
+【任务 C-2】Issue #12  目标设置页（显示用户名 + 修改每日目标）
+  截止：12-25        难度：★★（等 C-1 合并后再开分支）
+══════════════════════════════════════════════════════════
+步骤 1  开分支
+        git checkout main
+        git pull origin main
+        git checkout -b feat/he-xinpei-settings
+
+步骤 2  打开 frontend\src\views\SettingsView.vue 读顶部注释。
+        关键信息（都在 src/api.js 里写好了）：
+            import { authApi } from '../api'
+            const me = await authApi.me()                      // { id, username, daily_goal, created_at }
+            const res = await authApi.updateGoal(goal.value)   // PUT /api/users/me/goal，返回 { id, username, daily_goal }
+        ⚠ 后端 PUT 接口（陈梓东的 #08）合并之前，点保存会显示「该接口由陈梓东负责实现」，
+          这是正常的。等 #08 合并后 git pull 再试就能真的保存。
+
+步骤 3  同样把文件全部内容 + 下面这段话发给 AI：
+
+        ------------------------------------------------------
+        你是 Vue3 老师，我是初学者。请严格按上面文件顶部注释的要求，帮我写
+        frontend/src/views/SettingsView.vue 的完整代码（<script setup> 和 <template> 都要）。
+
+        要求：
+        1. 只 import vue 的 ref、onMounted 和 '../api' 里的 authApi，不新增依赖；
+        2. 样式只用已有 class：card、field、input、btn、muted、error-box、ok-box；
+        3. ref：username('')、goal(60)、message('')、error('')、loading(false)、saving(false)；
+        4. onMounted 里 try { const me = await authApi.me(); username = me.username; goal = me.daily_goal }
+           catch (e) { error = e.message }；
+        5. async function save()：先清空 message 和 error；
+           如果 !(Number(goal) > 0) 就 error = '目标要填大于 0 的数字' 并 return；
+           saving = true → try { await authApi.updateGoal(Number(goal)); message = '保存成功' }
+           catch (e) { error = e.message } finally { saving = false }；
+        6. 模板：卡片标题「目标设置」→ 显示「当前用户：{{ username }}」
+           → 数字输入框 v-model="goal" type="number" min="1" + 按钮「保存」@click="save"
+           → error-box 显示 error、ok-box 显示 message；
+        7. 给我完整可复制的文件内容，并逐段解释。
+        ------------------------------------------------------
+
+步骤 4  粘贴覆盖 SettingsView.vue，Ctrl+S，浏览器 http://localhost:5173/settings 验证：
+        □ 一打开能看到「当前用户：demo」和数字 60
+        □ 把 60 改成 80 → 点保存 → （#08 已合并时）出现绿色「保存成功」
+        □ 回首页 → 进度条上的目标变成 80g
+        □ 刷新 /settings → 数字还是 80（说明真的存进数据库了）
+        □ 输入 0 或 -5 → 点保存 → 红字「目标要填大于 0 的数字」，没有发请求
+        □ 测完把目标改回 60
+
+步骤 5  提交 PR：标题 feat(settings): 实现目标设置页面，描述 Closes #12 + 截图
+        （保存成功提示 + 首页目标变 80g）。合并后切回 main 拉最新代码。
+
+══════════════════════════════════════════════════════════
+【任务 C-3】Issue #13  页面状态检查（加载 / 空数据 / 错误提示 + 截图）
+  截止：12-25        难度：★（不用写新功能，只需要点）
+══════════════════════════════════════════════════════════
+  1) 用 一键预览.bat 打开 http://127.0.0.1:8000 （或用开发模式 5173），登录 demo / demo。
+  2) 6 个页面各看三件事并截图：
+       ① 加载中：按 F12 → Network → 把网速下拉改成 Slow 3G → 刷新页面 →
+          应该先看到「加载中…」字样，再出内容（没有的话给对应页面补上 v-if="loading" 的提示）
+       ② 空数据：注册一个新账号登录（或注册页还没好时先不管这一步）→ 今日记录是空的
+          → 有没有「今天还没有记录…」之类的空提示；食物库搜「zzz」→ 有没有空提示
+       ③ 报错提示：把后端黑窗口关掉 → 刷新页面 → 页面有没有红色错误提示（而不是白屏）
+  3) 自己名下的 FoodsView / SettingsView 发现问题自己修（又是一次小 PR）；
+     别人页面发现的问题在群里 @ 他并截图。
+  4) 把截图 + 一句话结论作为评论贴到 GitHub 的 Issue #13 下面，然后点 Close issue。
+
+══════════════════════════════════════════════════════════
+C 的验收清单
+  □ 食物库页 51 条 / 搜羊肉 1 条 / 水产类 13 条 / 空搜索有提示 / 375px 不塌
+  □ 目标设置页能看到用户名和目标，能改能保存，填 0 有提示
+  □ 只改了自己名下的 FoodsView.vue 和 SettingsView.vue
+  □ Issue #13 下贴了检查截图并已关闭
+卡住了：把文件顶部注释 + 你的代码 + 浏览器红字一起发给 AI；30 分钟没解决 @叶浩彬。
+
+
+════════════════════════════════════════════════════════════════════
+ 第 6 章  D 罗巧敏：历史统计页 + 文案协助
+════════════════════════════════════════════════════════════════════
+
+你只改 1 个文件：frontend\src\views\StatsView.vue   （Issue #15）
+还要协助文案（Issue #16）。
+先做完第 2 章通用准备。参考文件：TodayView.vue（页面结构）、IntakeList.vue（表格）。
+边改边看：双击「开发模式-启动后端.bat」+「开发模式-启动前端.bat」→ http://localhost:5173
+→ demo / demo 登录 → 点顶部「历史统计」。
+
+══════════════════════════════════════════════════════════
+【任务 D-1】Issue #15  历史统计页（最近 7 天柱状图 + 日期列表）
+  截止：12-25        难度：★★☆
+══════════════════════════════════════════════════════════
+步骤 1  开分支
+        git checkout main
+        git pull origin main
+        git checkout -b feat/luo-qiaomin-stats
+
+步骤 2  打开 frontend\src\views\StatsView.vue 读顶部注释。
+        注释里已经给了：
+            import * as echarts from 'echarts'      // 已装好，直接 import，不用管它内部怎么画图
+            import { statsApi } from '../api'
+            const data = await statsApi.weekly()    // { items: [{date, total_protein} × 7], goal }
+        以及一整段 chart.setOption({...}) 柱状图配置（直接复制就能画出图）。
+
+步骤 3  分两小步写，先假数据、再真接口（文件注释里也是这么建议的）：
+
+        第 1 小步：先用假数据把图调出来（不依赖后端，马上能看到效果）
+          在 StatsView.vue 里写大致这样的结构（也可以让 AI 帮你整合）：
+
+            <script setup>
+            import { onMounted, ref } from 'vue'
+            import * as echarts from 'echarts'
+            import { statsApi } from '../api'
+
+            const chartRef = ref(null)
+            const items = ref([])
+            const goal = ref(60)
+            const loading = ref(true)
+            const error = ref('')
+
+            function drawChart() {
+              const chart = echarts.init(chartRef.value)
+              const dates = items.value.map((i) => i.date.slice(5))   // '2026-12-15' → '12-15'
+              const totals = items.value.map((i) => i.total_protein)
+              chart.setOption({
+                tooltip: { trigger: 'axis' },
+                xAxis: { type: 'category', data: dates },
+                yAxis: { type: 'value', name: '蛋白质(g)' },
+                series: [{
+                  type: 'bar',
+                  data: totals,
+                  itemStyle: { color: '#2e9e5b', borderRadius: [6, 6, 0, 0] },
+                  markLine: { symbol: 'none', data: [{ yAxis: goal.value, name: '目标' }] }
+                }]
+              })
+            }
+
+            onMounted(async () => {
+              try {
+                // 第 1 小步先暂时用假数据（7 条），第 2 小步再换成真接口
+                const fake = {
+                  items: [
+                    { date: '2026-12-15', total_protein: 35 }, { date: '2026-12-16', total_protein: 48 },
+                    { date: '2026-12-17', total_protein: 22 }, { date: '2026-12-18', total_protein: 61 },
+                    { date: '2026-12-19', total_protein: 40 }, { date: '2026-12-20', total_protein: 52 },
+                    { date: '2026-12-21', total_protein: 41 }
+                  ],
+                  goal: 60
+                }
+                items.value = fake.items
+                goal.value = fake.goal
+                drawChart()
+              } catch (e) {
+                error.value = e.message
+              } finally {
+                loading.value = false
+              }
+            })
+            </script>
+
+            <template>
+              <section class="card">
+                <h2>历史统计</h2>
+                <div v-if="error" class="error-box">{{ error }}</div>
+                <p v-if="loading" class="muted">加载中…</p>
+                <!-- 图表容器不要放进 v-if 里，否则 echarts.init 时这个 div 还不存在会报错 -->
+                <div ref="chartRef" style="height: 320px"></div>
+                <table v-if="items.length" class="list" style="margin-top: 16px">
+                  <thead>
+                    <tr><th>日期</th><th class="num">总量(g)</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="item in items" :key="item.date">
+                      <td>{{ item.date }}</td>
+                      <td class="num"><b>{{ item.total_protein }}</b> g</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </section>
+            </template>
+
+          保存后看 http://localhost:5173/stats：能看到 7 根绿色柱子 + 一条「目标」横线 + 下面 7 行表格。
+
+        第 2 小步：换成真接口（等陈梓东的 #09 合并后，先 git pull origin main）
+          把 onMounted 里的假数据那几行删掉，换成：
+                const data = await statsApi.weekly()
+                items.value = data.items
+                goal.value = data.goal
+                drawChart()
+          （后端 #09 还没合并时调用会报 501，错误框会显示「该接口由陈梓东负责实现」，这是正常的。）
+          也可以整段发给 AI：「把假数据三行换成 await statsApi.weekly() 取 data.items 和 data.goal，其他不变」。
+
+步骤 4  验证（全打勾）：
+        □ /stats 显示 7 根柱子，横轴是 12-15 … 12-21 这种「月-日」
+        □ 首页给今天加一条：羊肉 200g（41g）→ 刷新 /stats → 今天那根柱子到 41，其他天是 0
+        □ 有一条表示目标的横线（60）；到 /settings 改成 80 后再看，横线变成 80
+        □ 下面的表格 7 行：日期 + 总量
+        □ 加载中有「加载中…」；把后端关掉刷新有红色错误提示
+
+步骤 5  提交 PR
+        git status
+        git add frontend/src/views/StatsView.vue
+        git commit -m "feat(stats): 实现最近 7 天历史统计页"
+        git push -u origin feat/luo-qiaomin-stats
+        PR 标题：feat(stats): 实现最近 7 天历史统计页；描述：Closes #15 + 截图 + 怎么测的
+        → Reviewers 选叶浩彬 → Create pull request。合并后：git checkout main && git pull origin main。
+
+══════════════════════════════════════════════════════════
+【任务 D-2】Issue #16  文案协助（12-29 前，和陈尔东配合）
+══════════════════════════════════════════════════════════
+  1) 陈尔东把 PPT 初稿发你后，你负责「好看」：统一字体和字号、配色跟系统主色一致
+     （绿色 #2e9e5b）、每页对齐、每页不超过 6 行字、图片不拉伸变形。
+  2) 协助录演示视频（流程见第 8 章 F-7）：帮忙念旁白或检查录得清不清楚。
+  3) 把陈尔东写的演讲稿通读一遍，把念不顺的句子改短。
+  4) 完成后在 GitHub 的 Issue #16 下评论「已完成」并 Close issue。
+
+D 验收清单：上面第 4 步 5 条 + Issue #16 关闭。
+
+
+════════════════════════════════════════════════════════════════════
+ 第 7 章  E 李乐：注册页（全项目最小任务，30–60 分钟搞定）
+════════════════════════════════════════════════════════════════════
+
+你只改 1 个文件：frontend\src\views\RegisterView.vue   （Issue #14）
+先做完第 2 章通用准备。
+
+步骤 1  开分支
+        git checkout main
+        git pull origin main
+        git checkout -b feat/li-le-register
+
+步骤 2  用 PyCharm 打开两个文件对照着看：
+        · frontend\src\views\LoginView.vue     ← 模板（已经写好的登录页）
+        · frontend\src\views\RegisterView.vue  ← 要改的注册页
+
+步骤 3  把 LoginView.vue 的内容全部复制，覆盖 RegisterView.vue 原来的内容，然后只改下面 7 处：
+
+        ① 第 2 行注释改成：  // 注册页（李乐，Issue #14）：照着 LoginView.vue 改的
+        ② 默认值改成空的（注册页不要预填 demo）：
+              const username = ref('')
+              const password = ref('')
+        ③ 函数名 handleLogin 改成 handleRegister；里面的登录逻辑改成注册：
+              原来：  const data = await authApi.login(username.value.trim(), password.value)
+                      localStorage.setItem('token', data.access_token)
+                      localStorage.setItem('username', data.user.username)
+                      router.push(route.query.redirect || '/')
+              改成：  await authApi.register(username.value.trim(), password.value)
+                      router.push('/login')
+           （注册成功不需要存 token，直接跳回登录页让用户自己登录）
+           另外：`import { useRoute, useRouter } from 'vue-router'` 里 useRoute 用不到了，
+                 可以改成 `import { useRouter } from 'vue-router'`，并删掉 `const route = useRoute()`。
+        ④ 标题：<h1>🥩 蛋白质管理</h1> 改成 <h1>注册账号</h1>
+           副标题 sub 改成：注册一个新账号，开始记录每天的蛋白质
+        ⑤ 按钮文字：登录 / 登录中… 改成 注册 / 注册中…
+        ⑥ 底部链接那两行改成（保留样式）：
+              <p class="muted" style="text-align: center; margin: 16px 0 0">
+                已有账号？
+                <router-link to="/login" style="color: var(--green-dark); font-weight: 600">去登录</router-link>
+              </p>
+           并把下面那行「演示账号：demo / demo」删掉。
+        ⑦ （加分项，不做也行）加确认密码：
+              const confirm = ref('')
+              在 handleRegister 里、调接口之前加：
+                if (confirm.value !== password.value) { error.value = '两次输入的密码不一致'; return }
+              模板里在密码框下面再加一个 label.field，里面放 <input v-model="confirm" type="password" class="input" placeholder="请再输入一次密码" />
+
+        ★ /register 这个网址已经配好了（在 src/router/index.js 里），不用改那个文件。
+
+步骤 4  看效果：
+        1) 双击「开发模式-启动后端.bat」和「开发模式-启动前端.bat」两个黑窗口
+        2) 浏览器打开 http://localhost:5173/login → 点下面「去注册」（或直接开 http://localhost:5173/register）
+        3) 输入新用户名 testli、密码 1234 → 点注册 → 应自动跳回登录页
+        4) 用 testli / 1234 登录 → 进入今日记录页，右上角显示 testli → 成功！
+        5) 再测两个错的：
+           · 用户名填 x（太短）再注册 → 出现红字「填写的内容格式不对，请检查一下」（后端返回 422）
+           · 用 testli 再注册一次 → 红字「用户名已存在」
+
+步骤 5  提交 PR
+        git status
+        git add frontend/src/views/RegisterView.vue
+        git commit -m "feat(auth): 实现注册页"
+        git push -u origin feat/li-le-register
+        GitHub → Compare & pull request → 标题：feat(auth): 实现注册页
+        描述：Closes #14 + 怎么测的 + 贴一张「注册成功跳到登录页」的截图
+        → Reviewers 选叶浩彬 → Create pull request。
+        合并后：git checkout main → git pull origin main → git branch -d feat/li-le-register
+
+E 的验收清单：
+  □ http://localhost:5173/register 能打开，页面标题是「注册账号」
+  □ 新用户能注册成功并跳到登录页，能用新账号登录进首页
+  □ 重名注册和用户名太短都有红色提示，页面不会白屏
+  □ 只改了 RegisterView.vue 这一个文件
+卡住了：把 LoginView.vue 和你的 RegisterView.vue 一起发给 AI，问「哪里改错了」；30 分钟没解决 @叶浩彬。
+
+
+════════════════════════════════════════════════════════════════════
+ 第 8 章  F 陈尔东：测试执行 + 全部文案 / PPT / 视频
+════════════════════════════════════════════════════════════════════
+
+你不写代码，只改 docs 里的文件 + 做 PPT / 演讲稿 / 演示视频。
+你的文件：docs\测试报告.md、docs\需求说明.md、docs\用户手册.md、docs\答辩PPT提纲.md
+（以及你新建的 PPT、演讲稿 Word、演示视频 mp4）
+先做完第 2 章通用准备 2.1–2.5。测试前先双击「一键预览.bat」，浏览器打开 http://127.0.0.1:8000 。
+
+【任务顺序建议】#21 需求说明（12-24）→ #17 第一轮测试（12-24）→ #18 盯 CI（全程）
+→ #17 第二轮测试 + 测试报告（12-26）→ #20 README 核对（12-29）→ #22 用户手册（12-29）
+→ #24 演示视频（12-29）→ #23 PPT + 演讲稿（12-30）→ #25 看板 / 体验测试（全程）
+
+──────────────────────────────────────────────
+【任务 F-1】Issue #21  docs/需求说明.md（12-24 前定稿）
+──────────────────────────────────────────────
+  1) git 流程同上：git checkout main → git pull origin main → git checkout -b docs/chenerdong-req
+  2) 打开 docs/需求说明.md，按每节的引导问题用自己的话补齐：
+       · 第 2 节：写 1–2 个人群画像 + 2–3 个典型使用场景
+         （例：中午在食堂吃完鸡胸肉，拿出手机打开网页，选「鸡胸脯肉」填 150g，进度条涨到 50%）
+       · 第 6 节 未来展望：写 2–3 条（如：自定义食物、按月统计、导出 CSV、接入运动消耗）
+       · 第 7 节 修改记录：把 12-24 那一行后面的说明改成「定稿」
+  3) 提交 PR：标题 docs(req): 需求说明定稿，描述 Closes #21。
+
+──────────────────────────────────────────────
+【任务 F-2】Issue #17  按测试用例清单测试 + 填 docs/测试报告.md（12-26 前，分两轮）
+──────────────────────────────────────────────
+  第一轮（12-24 前，能测的先测）：
+    1) 打开 docs/测试用例清单.md，从 T01 开始一条条做：
+       · 后端接口 T01–T18：打开 http://127.0.0.1:8000/docs → 点开对应接口 → Try it out →
+         按要求填请求体 → Execute → 对照「预期结果」。
+         需要登录的接口：先调 POST /api/auth/login（demo / demo）拿 access_token →
+         点右上角 Authorize 粘贴进去 → Authorize。
+         （T01–T12 的请求体清单里都写好了，照抄即可）
+       · 前端页面 W01–W06、W12：浏览器打开 http://127.0.0.1:8000（没登录会自动跳 /login）
+         → demo / demo 登录 → 照「操作步骤」点 → 对照「预期结果」。
+         （W01 用地址栏直接输 http://127.0.0.1:8000/foods 看是不是跳到登录页）
+    2) 每做完一条，在 docs/测试报告.md 第 3 节表格里登记一行：
+         编号 | 通过 / 不通过 | 你实际看到什么（一两句话）
+    3) 每遇到一个「不通过」：
+       · 记到第 4 节 Bug 清单：BUG-01 起编号、现象、复现步骤、严重程度（P0 崩溃 / P1 功能不对 / P2 小瑕疵）、
+         负责人、状态「待修」
+       · 在群里 @ 对应负责人 + 截图：陈梓东（后端接口）、何鑫培（食物库、目标设置）、
+         罗巧敏（历史统计）、李乐（注册页）、叶浩彬（其他）
+    4) 截图至少 4 张：/docs 页面、pytest 通过（PowerShell 里 cd backend →
+       ..\.venv\Scripts\python.exe -m pytest -q → 截图）、首页添加记录前后、手机宽度 375px。
+  第二轮（12-25–12-26，大家的功能都合并后）：
+    5) 补测 T19、T20、W07–W11、P01，再全量回归一遍 T01–T18、W01–W06、W12
+    6) 填第 2 节汇总表（用例总数 / 通过 / 不通过 / 未执行），写第 5 节测试结论，
+       再检查全文，把所有「TODO」字样都替换成真实内容
+  提交：git checkout -b docs/chenerdong-test → 提交 → PR 标题 docs(test): 测试报告定稿，描述 Closes #17。
+
+──────────────────────────────────────────────
+【任务 F-3】Issue #18  盯 GitHub Actions（全程）
+──────────────────────────────────────────────
+  1) 打开 GitHub 仓库 → 顶部 Actions 标签页。
+  2) 每次有人提了新 PR，进去看这一次运行的两个任务：
+       「后端测试（pytest）」和「前端构建（npm run build）」是绿勾还是红叉。
+  3) 绿勾 → 在群里说「#编号 CI 通过」；红叉 → 点进红色那一条 → 把有红字的那一段截图发群里，
+     @ 对应负责人和叶浩彬。
+  4) 12-21 第一次 PR 时也看一眼，确认 CI 装得好好的。
+
+──────────────────────────────────────────────
+【任务 F-4】Issue #20  README 核对（12-29 前）
+──────────────────────────────────────────────
+  对照实际网站把 README.md 读一遍：
+  · 「功能清单」表格里 🚧 开头的状态，对应功能合并后应改成 ✅ 已完成（文字也改掉）
+  · 里面写的操作步骤、演示账号、接口表跟实际对不对
+  发现问题直接改（分支 docs/chenerdong-readme，PR 描述 Closes #20）。
+
+──────────────────────────────────────────────
+【任务 F-5】Issue #22  docs/用户手册.md（12-29 前定稿）
+──────────────────────────────────────────────
+  打开 docs/用户手册.md，把 4.1–4.5 五个「TODO（F）」小节的 TODO 删掉，按实际页面写：
+    4.1 注册新账号：点登录页下方「去注册」→ 用户名（2~20 个字符）密码（至少 4 位）→ 注册成功回登录页
+    4.2 食物库：顶部「食物库」→ 51 种食物 / 关键词搜索 / 分类筛选
+    4.3 修改每日目标：顶部「目标设置」→ 改数字 → 保存 → 回首页进度条目标同步变化
+    4.4 历史统计：顶部「历史统计」→ 最近 7 天柱状图
+    4.5 退出登录：右上角「退出」
+  每小节配 1 张截图（截图 6–10）。第 2 节「线上地址」等叶浩彬 12-27 部署后填（没部署就写「本机演示 + 演示视频」）。
+  提交 PR：docs(manual): 用户手册定稿，描述 Closes #22。
+
+──────────────────────────────────────────────
+【任务 F-6】Issue #23  答辩 PPT + 演讲稿（12-30 前）
+──────────────────────────────────────────────
+  1) 照 docs/答辩PPT提纲.md 的 14 页，用 WPS 或 PowerPoint 一页页做。规则：每页只放
+     「要点（不超过 6 行）+ 配图/截图」，不要整页念文字。
+  2) 需要你准备的图：
+     · 第 5 页 架构图：在 PPT 里用 3 个圆角矩形 + 箭头画：
+        浏览器（Vue3 网页）→ FastAPI 接口（后端）→ SQLite 数据库（protein.db）
+     · 第 6 页 三张表关系：照 docs/数据库设计.md 第 3 节画（users 1—N intake_records N—1 foods）
+     · 第 9 页 协作过程：GitHub 仓库首页、Issues 列表、一个已被合并的 PR 页面、Actions 绿勾，各截 1 张
+     · 第 10 页 测试：pytest 输出截图 + 测试报告汇总表截图
+     · 第 12 页 分工表：直接抄 README 的「团队分工」表
+  3) 演讲稿：10 分钟约 2000–2200 字（语速约 200 字/分钟），按提纲里每页「时长」列分配字数；
+     开场先讲痛点：「想增肌就要吃够蛋白质，但每 100g 食物含多少蛋白、今天吃了多少，根本记不清」，
+     再讲「我们做了什么」；第 4 页先放演示视频再往下讲。
+  4) 12-30 彩排计时一次；每人准备 1 个可能被老师问的问题（A 架构与登录鉴权、B 数据库与 SQL、
+     C/D 前端交互、E 注册与前端、F 测试与设计取舍）。
+  提交：PPT、演讲稿放进仓库的 docs 或提交包，PR 描述 Closes #23。罗巧敏会帮你美化与校对。
+
+──────────────────────────────────────────────
+【任务 F-7】Issue #24  演示视频（12-29 前，1–2 分钟）
+──────────────────────────────────────────────
+  用 Win + G（Xbox Game Bar 录屏）或 PPT 的「插入 → 屏幕录制」。
+  录一条完整流程，边操作边念旁白（没有麦克风就后期加字幕）：
+    ① 打开 http://127.0.0.1:8000 → 登录页，demo / demo 登录
+    ② 今日记录：进度条 0 / 60g
+    ③ 选「羊肉」，填 200g → 点添加 → 提示「已添加：羊肉 200g，含蛋白质 41.0g」
+       → 进度条 41/60g（68%）
+    ④ 点该行删除 → 进度条回 0 → 再添加回来
+    ⑤ 顶部「食物库」→ 搜「羊肉」→ 只剩 1 条；分类选「水产类」→ 13 条
+    ⑥ 顶部「目标设置」→ 改 80 → 保存成功 → 回首页目标变 80g
+    ⑦ 顶部「历史统计」→ 7 根柱子，今天那根是 41
+  录完检查：有没有录到浏览器地址栏乱输、画面卡不卡、声音清不清楚。
+  文件命名：演示视频.mp4，放进 docs 或提交包，PR 描述 Closes #24。
+
+──────────────────────────────────────────────
+【任务 F-8】Issue #25  看板 / 体验测试（全程）
+──────────────────────────────────────────────
+  1) 每天收工前，在群里发 3 行进度：今天完成了什么 / 明天要做什么 / 卡在哪（不用开会）。
+  2) GitHub 仓库 → Projects 看板：完成的 Issue 卡片拖到 Done。
+  3) 用「第一次用的人」的视角乱点：克数乱填、连点两次添加、没登录直接开 /stats、手机宽度看页面……
+     奇怪的现象记下来开 Issue（标题 [bug] 现象，Assign 给对应负责人）。
+
+F 的验收清单：
+  □ 需求说明、测试报告、用户手册、答辩 PPT、演讲稿、演示视频 6 样齐全，都在仓库里
+  □ 测试报告 33 条用例条条有结果，没有 TODO 字样，至少 4 张截图
+  □ 演示视频 mp4 ≤ 2 分钟，能连续播放不卡
+  □ 相关 Issue 全部关闭
+
+
+════════════════════════════════════════════════════════════════════
+ 第 9 章  11 天日历（12-21 → 01-01）每天谁干什么
+════════════════════════════════════════════════════════════════════
+
+12-21 周一（今天）· 立项
+   叶浩彬：按第 3 章建仓库 → 推代码 → 邀请组员 → 分支保护 → 建 Issues 和看板 → 打包发群
+   全员：解压群里的项目包到桌面 → 装 Git、注册 GitHub → 首次安装、一键预览 看到登录页 → 练手 PR（#02）
+   陈尔东：需求说明初稿
+
+12-22 周二 · 交接
+   全员：本地把项目跑通（dev 模式 5173 + 后端 8000），读自己文件顶部的注释
+   叶浩彬：群里答疑，把各人的文件路径发一遍
+   陈尔东：PPT 框架（先搭 14 页空壳）
+
+12-23 周三 · 开工
+   陈梓东：#08 初版        何鑫培：#11 初版        李乐：#14 完成并提 PR
+   罗巧敏：#15 用假数据把柱状图调出来
+   陈尔东：跑 pytest + 第一轮测试 T01–T18     叶浩彬：审 PR、答疑
+
+12-24 周四 · 收口
+   陈梓东：#08 #09 #10 全部提 PR    何鑫培：#11 完成、#12 开始
+   罗巧敏：#15 换真数据（等 #09 合并）   陈尔东：#21 需求说明定稿 + 第一轮 bug 单
+   叶浩彬：合并、联调
+
+12-25 周五 · v0.1.0 里程碑
+   何鑫培：#12 #13        罗巧敏：#15 完成、#16 开始
+   陈尔东：#17 第二轮测试     叶浩彬：打 v0.1.0，全部功能应该都能用了
+
+12-26 周六 · 测试日
+   陈尔东：全量回归 + 测试报告定稿     各人：修自己页面上的 bug
+   叶浩彬：代码 review
+
+12-27 周日 · 部署日
+   叶浩彬：部署（局域网 / 云）+ 写部署步骤     陈尔东：#19 冒烟测试 + 用户手册初稿
+   罗巧敏：协助准备视频素材
+
+12-28 周一 · 功能冻结（v0.9，只修 bug 不加新功能）
+   叶浩彬 + 陈尔东：回归列 P0 / P1 / P2 清单分给人
+   陈尔东：PPT v0.9 + 演讲稿初稿
+
+12-29 周二 · 文档日
+   陈尔东：#22 用户手册定稿、#20 README 核对、#24 演示视频
+   罗巧敏：#16 PPT 美化 + 演讲稿校对     叶浩彬：README / CHANGELOG
+
+12-30 周三 · 发布日
+   叶浩彬：合掉全部 PR → 打 v1.0.0 → 写 Release → #26 提交包
+   全员：答辩彩排（陈尔东主讲 10 分钟）
+
+12-31 周四 · 提交日
+   叶浩彬 + 陈尔东：打包提交（23:00 前）→ 全员确认收到
+
+01-01 周五 · 只处理老师反馈，不写新功能
+
+
+════════════════════════════════════════════════════════════════════
+ 第 10 章  常见问题速查（报错对照表）
+════════════════════════════════════════════════════════════════════
+
+Q1  双击「一键预览.bat」黑窗口提示 address already in use / 8000 端口被占用
+A   之前开的后端还开着。关掉旧的黑色窗口（关不掉就用任务管理器结束 python 进程），再双击。
+
+Q2  改了代码，但 http://127.0.0.1:8000 页面还是旧的
+A   按 Ctrl + F5 强制刷新；一键预览 需要关掉黑窗口重新双击（会重新打包前端）。
+    开发模式 http://localhost:5173 改完保存会自动刷新。
+
+Q3  git push 报错 failed to push some refs / rejected
+A   你的分支落后于远程。先：git checkout main → git pull origin main →
+    git checkout 你的分支 → git merge main → 再 git push。有冲突就截图发群里。
+
+Q4  我不小心在 main 分支上改了代码怎么办
+A   · 还没 commit：git checkout -b feat/我的任务（改动会跟着到新分支）
+      然后正常 add / commit / push。
+    · 已经 commit 在本地 main：git checkout -b feat/我的任务 → git push -u origin feat/我的任务
+      → git checkout main → git reset --hard origin/main（把本地 main 变回和远程一样）
+
+Q5  报错 detected dubious ownership in repository
+A   在 PowerShell 输入：git config --global --add safe.directory "*"
+
+Q6  双击 首次安装环境.bat 说 'python' 不是内部或外部命令
+A   没装 Python 或安装时没勾 Add python.exe to PATH。重新装 python.org 的安装包，第一页最下面勾上。
+
+Q7  双击 首次安装环境.bat 说 'npm' 不是内部或外部命令
+A   没装 Node.js。去 https://nodejs.org/ 下载 LTS，一路 Next，装完重开窗口。
+
+Q8  输入 git 不是内部或外部命令
+A   Git 没装好，或装完没重开窗口。关掉 PowerShell 重新打开；还不行重新安装 Git（全部默认）。
+
+Q9  git commit 时提示 Please tell me who you are
+A   没设名字邮箱。执行 2.2 的两条 git config 命令。
+
+Q10 pytest 全红 / 报找不到文件
+A   一定要先在 backend 目录里跑：cd backend，再 ..\.venv\Scripts\python.exe -m pytest -q
+
+Q11  npm run build 报错
+A   把黑窗口里最后那几行红字完整截图发群里（通常是某个 .vue 文件里少写了一个括号或标签）。
+
+Q12  GitHub 网页打不开 / 很慢
+A   换手机热点；或找叶浩彬（他电脑改过 hosts）。
+
+Q13  页面白屏 / 某个功能点了没反应
+A   浏览器按 F12 → Console 看红字；后端黑窗口里也有红字。两处红字截图发群里，@ 该文件负责人。
+
+Q14  我改的文件里提示 Todo 黄框还在
+A   黄框是 <p class="todo">🚧 …</p> 那种占位提示，做完页面要把它从 <template> 里删掉。
+
+Q15  记不住命令怎么办
+A   不用记。每次照着本手册复制；命令敲一两周就熟了。
+    每天开干前：git checkout main → git pull origin main → git checkout -b 新分支
+    （用 2.6 的五步 + 2.7 的提 PR 就够了）

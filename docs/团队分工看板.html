@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>A1 队 · 蛋白质管理系统 · 团队分工看板</title>
+<style>
+  :root{
+    --bg:#f4f7f5; --card:#ffffff; --text:#1f2a24; --muted:#6b7a72; --border:#e2e8e4;
+    --green:#2e9e5b; --amber:#c98a00;
+    --ye:#2e9e5b; --chen:#2f6fed; --he:#e07b1f; --luo:#8b5cf6; --li:#e0508c; --er:#0e9aa7;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  button{font:inherit;cursor:pointer}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+
+  /* 顶部吸顶导航（sticky，不用 fixed） */
+  header.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+  .top-inner{display:flex;align-items:center;gap:16px;height:56px}
+  .logo{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--green);white-space:nowrap}
+  .logo span.badge{background:var(--green);color:#fff;border-radius:6px;padding:1px 7px;font-size:12px}
+  nav.navlinks{display:flex;gap:4px;flex:1;overflow-x:auto}
+  nav.navlinks a{color:var(--muted);text-decoration:none;padding:6px 11px;border-radius:8px;white-space:nowrap;font-size:14px}
+  nav.navlinks a:hover{background:#eef4f0;color:var(--text)}
+  .top-right{font-size:13px;color:var(--muted);white-space:nowrap}
+
+  .hero{padding:28px 0 6px}
+  .hero h1{margin:0 0 6px;font-size:28px;letter-spacing:.5px}
+  .hero p{margin:0;color:var(--muted)}
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:18px}
+  .stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+  .stat b{display:block;font-size:24px;line-height:1.2}
+  .stat span{font-size:13px;color:var(--muted)}
+
+  section{margin-top:26px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+  .sec-head h2{margin:0;font-size:20px}
+  .sec-head .sub{color:var(--muted);font-size:14px}
+  .sec-head .clear{margin-left:auto;font-size:13px;border:1px solid var(--border);background:#fff;border-radius:8px;padding:4px 12px;color:var(--muted);display:none}
+  .sec-head .clear.show{display:inline-block}
+
+  /* 怎么看效果 */
+  .howto{background:linear-gradient(135deg,#eaf7ef,#f7fbf8);border:1px solid #cfe8d8;border-radius:14px;padding:20px 22px}
+  .howto h3{margin:0 0 10px;font-size:17px}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .step{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:14px}
+  .step .n{display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;border-radius:50%;background:var(--green);color:#fff;font-size:12px;font-weight:700;margin-right:6px;vertical-align:1px}
+  .howto .tip{margin:12px 0 0;font-size:13px;color:var(--muted)}
+  .howto code{background:#e8f1eb;border-radius:5px;padding:1px 6px;font-family:Consolas,Menlo,monospace;font-size:12.5px;color:#1d5c38}
+
+  /* 成员卡片 */
+  .members{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .mcard{position:relative;background:var(--card);border:1px solid var(--border);border-left:5px solid var(--mc);border-radius:12px;padding:16px;transition:transform .15s, box-shadow .15s, opacity .2s;cursor:pointer}
+  .mcard:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,60,40,.08)}
+  .mcard.active{box-shadow:0 0 0 3px color-mix(in srgb, var(--mc) 30%, transparent);}
+  .mcard.dim{opacity:.38}
+  .mhead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .avatar{width:42px;height:42px;border-radius:50%;background:var(--mc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;flex-shrink:0}
+  .mname{font-size:17px;font-weight:800;line-height:1.25}
+  .mcls{font-size:12.5px;color:var(--muted)}
+  .mtags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .tag{font-size:12px;padding:2px 8px;border-radius:999px;background:#f1f5f2;color:#3d4b44;white-space:nowrap}
+  .tag.role{background:color-mix(in srgb, var(--mc) 13%, #fff);color:var(--mc);font-weight:600}
+  .hours{display:flex;align-items:center;gap:6px;margin:8px 0;font-size:13px;color:var(--muted)}
+  .hbar{display:flex;gap:3px}
+  .hbar i{width:14px;height:8px;border-radius:3px;background:#e2e8e4;display:block}
+  .hbar i.on{background:var(--mc)}
+  .tasklist{margin:8px 0 0;padding:0;list-style:none;font-size:13.5px}
+  .tasklist li{padding:3px 0 3px 20px;position:relative}
+  .tasklist li::before{content:"";position:absolute;left:2px;top:11px;width:7px;height:7px;border-radius:50%;border:2px solid var(--mc)}
+  .tasklist li.done::before{background:var(--mc)}
+  .files{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);font-size:12.5px;color:var(--muted)}
+  .files code{font-family:Consolas,Menlo,monospace;background:#f3f6f4;border-radius:4px;padding:1px 5px;margin:2px 2px 2px 0;display:inline-block;color:#34463c}
+  .badge-state{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:auto;white-space:nowrap}
+  .badge-state.done{background:#e3f5e9;color:#1d7a45}
+  .badge-state.todo{background:#fff3d6;color:#9a6a00}
+
+  /* 甘特图 */
+  .gantt-box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:8px 12px 14px;overflow-x:auto}
+  .gantt{min-width:860px}
+  .g-row{display:grid;grid-template-columns:110px repeat(11,1fr);align-items:center;min-height:40px}
+  .g-row.head{min-height:34px;border-bottom:1px solid var(--border);margin-bottom:6px;font-size:12px;color:var(--muted)}
+  .g-row.head .d{text-align:center;line-height:1.25}
+  .g-row.head .d b{display:block;color:var(--text);font-size:12.5px}
+  .g-row.head .d.weekend b{color:#c0504d}
+  .g-name{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;padding-right:6px;white-space:nowrap}
+  .g-name i{width:9px;height:9px;border-radius:50%;background:var(--mc);display:inline-block;flex-shrink:0}
+  .g-track{grid-column:2 / span 11;display:grid;grid-template-columns:repeat(11,1fr);gap:0;position:relative;min-height:34px;align-items:center}
+  .g-track::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg, transparent 0, transparent calc(100%/11 - 1px), #eef2ef calc(100%/11 - 1px), #eef2ef calc(100%/11));pointer-events:none}
+  .bar{height:22px;border-radius:6px;font-size:11.5px;color:#fff;display:flex;align-items:center;justify-content:center;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;z-index:1;margin:0 2px}
+  .bar.done{background:var(--mc)}
+  .bar.todo{background:color-mix(in srgb, var(--mc) 65%, #fff);border:1px dashed var(--mc);color:#fff}
+  .bar.support{background:color-mix(in srgb, var(--mc) 30%, #fff);color:var(--mc);border:1px solid color-mix(in srgb, var(--mc) 50%, #fff)}
+  .g-row.dim{opacity:.28}
+
+  /* 文件归属图 */
+  .filemap{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .fg{background:var(--card);border:1px solid var(--border);border-top:4px solid var(--mc);border-radius:12px;padding:14px 16px;transition:opacity .2s}
+  .fg.dim{opacity:.3}
+  .fg h4{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:8px}
+  .fg h4 i{width:10px;height:10px;border-radius:50%;background:var(--mc);display:inline-block}
+  .fg h4 small{color:var(--muted);font-weight:400;font-size:12.5px}
+  .frow{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed #eef2ef;font-size:13px}
+  .frow:last-child{border-bottom:none}
+  .fstate{flex-shrink:0;font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px;margin-top:2px;white-space:nowrap}
+  .fstate.done{background:#e3f5e9;color:#1d7a45}
+  .fstate.todo{background:#fff3d6;color:#9a6a00}
+  .frow code{font-family:Consolas,Menlo,monospace;font-size:12.5px;color:#1f3a2b;background:#f3f6f4;border-radius:4px;padding:0 4px;word-break:break-all}
+  .frow span.desc{color:var(--muted);font-size:12.5px;margin-left:4px}
+
+  /* 流程图 */
+  .flow{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+  .fstep{flex:1;min-width:118px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 10px;text-align:center;font-size:13px}
+  .fstep b{display:block;font-size:14px;margin-bottom:2px}
+  .fstep span{color:var(--muted);font-size:12px}
+  .farrow{align-self:center;color:#9fb3a7;font-weight:800}
+
+  .rules{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .rule{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;font-size:14px}
+  .rule h4{margin:0 0 8px;font-size:15px}
+  .rule ul{margin:0;padding-left:18px}
+  .rule li{margin:4px 0}
+  .rule pre{margin:8px 0 0;background:#f3f6f4;border-radius:8px;padding:10px 12px;font-size:12px;overflow-x:auto;font-family:Consolas,Menlo,monospace;line-height:1.6}
+
+  footer{margin:34px 0 40px;text-align:center;color:var(--muted);font-size:13px}
+
+  @media (max-width: 900px){
+    .members{grid-template-columns:repeat(2,1fr)}
+    .stats{grid-template-columns:repeat(3,1fr)}
+    .steps{grid-template-columns:1fr}
+    .filemap{grid-template-columns:1fr}
+    .rules{grid-template-columns:1fr}
+  }
+  @media (max-width: 600px){
+    .members{grid-template-columns:1fr}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .hero h1{font-size:22px}
+    .top-right{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <div class="logo"><span class="badge">A1</span><span>蛋白质管理系统 · 分工看板</span></div>
+    <nav class="navlinks">
+      <a href="#howto">怎么看效果</a>
+      <a href="#members">谁干什么</a>
+      <a href="#gantt">时间线</a>
+      <a href="#filemap">文件归属</a>
+      <a href="#flow">开发流程</a>
+      <a href="#today">今天做什么</a>
+    </nav>
+    <div class="top-right">2026-12-21 → 2027-01-01</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>A1 队 · 6 人分工一目了然</h1>
+    <p>课题：大学生早餐蛋白质计算与评估系统 · 点击任意成员卡片，可高亮他负责的每一件事</p>
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <!-- ===== 怎么看效果 ===== -->
+  <section id="howto">
+    <div class="howto">
+      <h3>👀 怎么看效果（3 步，1 分钟）</h3>
+      <div class="steps">
+        <div class="step"><span class="n">1</span><b>双击「一键预览.bat」</b>（在 <code>00-主文件夹-项目框架</code> 文件夹里）。它会自动打包前端并启动服务，等黑色窗口出现服务地址即可。</div>
+        <div class="step"><span class="n">2</span>浏览器会自动打开 <code>http://127.0.0.1:8000</code>，用演示账号 <code>demo / demo</code> 登录。</div>
+        <div class="step"><span class="n">3</span>在「今日记录」选 <b>羊肉</b>、填 <code>200</code> 克、点添加 → 进度条变成 <b>41 / 60 g</b>，列表多一行；点删除可恢复。</div>
+      </div>
+      <p class="tip">🔎 接口文档：<code>http://127.0.0.1:8000/docs</code> ｜ 点顶部导航「食物库 / 历史统计 / 目标设置」会看到黄色 🚧 页面——那正是组员各自要做的部分。｜ 改代码调试：分别双击 <code>开发模式-启动后端.bat</code> 和 <code>开发模式-启动前端.bat</code>，打开 <code>http://localhost:5173</code>。</p>
+    </div>
+  </section>
+
+  <!-- ===== 成员卡片 ===== -->
+  <section id="members">
+    <div class="sec-head">
+      <h2>👥 谁干什么</h2>
+      <span class="sub">点卡片高亮；再点一次取消</span>
+      <button class="clear" id="clearBtn">显示全部</button>
+    </div>
+    <div class="members" id="membersGrid"></div>
+  </section>
+
+  <!-- ===== 时间线 ===== -->
+  <section id="gantt">
+    <div class="sec-head">
+      <h2>📅 时间线（12-21 → 12-31）</h2>
+      <span class="sub">深色 = 已完成 / 主任务　浅色 = 协助　周末标红</span>
+    </div>
+    <div class="gantt-box"><div class="gantt" id="ganttChart"></div></div>
+  </section>
+
+  <!-- ===== 文件归属 ===== -->
+  <section id="filemap">
+    <div class="sec-head">
+      <h2>🗂️ 文件归属图（每人只碰自己的文件）</h2>
+      <span class="sub">绿色 = 已写好　黄色 = 组员照着注释做</span>
+    </div>
+    <div class="filemap" id="filemapGrid"></div>
+  </section>
+
+  <!-- ===== 开发流程 ===== -->
+  <section id="flow">
+    <div class="sec-head"><h2>🔄 每做一件事的标准流程</h2></div>
+    <div class="flow">
+      <div class="fstep"><b>① 领 Issue</b><span>在 GitHub 看板认领</span></div>
+      <div class="farrow">→</div>
+      <div class="fstep"><b>② 切分支</b><span>feat/名字-任务</span></div>
+      <div class="farrow">→</div>
+      <div class="fstep"><b>③ 改自己的文件</b><span>照注释 + 问 AI</span></div>
+      <div class="farrow">→</div>
+      <div class="fstep"><b>④ 提 PR</b><span>写 Closes #编号 + 截图</span></div>
+      <div class="farrow">→</div>
+      <div class="fstep"><b>⑤ CI 自动测</b><span>绿勾才继续</span></div>
+      <div class="farrow">→</div>
+      <div class="fstep"><b>⑥ 合并</b><span>Approve 后合入 main</span></div>
+      <div class="farrow">→</div>
+      <div class="fstep"><b>⑦ 12-30 发布</b><span>v1.0.0 Release</span></div>
+    </div>
+  </section>
+
+  <!-- ===== 规则 ===== -->
+  <section>
+    <div class="rules">
+      <div class="rule">
+        <h4>📌 三条规矩</h4>
+        <ul>
+          <li><b>只改自己名下的文件</b>，不碰别人的、不直接改 <code>main</code>。</li>
+          <li><b>卡住超过 30 分钟</b>就找叶浩彬（或把整段注释丢给 AI 问）；别自己耗。</li>
+          <li>每个 PR 必须：写清改了什么 + 自测 + 前端贴截图。</li>
+        </ul>
+      </div>
+      <div class="rule">
+        <h4>⌨️ 组员 Git 五条命令</h4>
+        <pre>git checkout main ; git pull origin main
+git checkout -b feat/我的任务
+git add . ; git commit -m "feat: 完成xxx"
+git push -u origin feat/我的任务
+# 然后去 GitHub 网页点 Compare &amp; pull request</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 今天 ===== -->
+  <section id="today">
+    <div class="sec-head"><h2>🚀 今天（12-21）每人只做这几件事</h2></div>
+    <div class="filemap" id="todayList"></div>
+  </section>
+
+  <footer>A1 队 · 蛋白质管理系统 · 分工看板 · 更新于 2026-12-21</footer>
+</main>
+
+<script>
+/* ====================== 数据 ====================== */
+const MEMBERS = [
+  {
+    id:'ye', letter:'A', color:'var(--ye)', name:'叶浩彬', cls:'26 人工智能 1 班', role:'队长 / 核心开发', hours:4, hoursText:'3 小时以上 / 周',
+    state:'done', stateText:'骨架已交付', done:true,
+    cards:[
+      '✅ 已完成：后端全部骨架 + 注册/登录/食物库/今日记录接口 + 登录页 + 今日记录页 + 测试 12 条通过 + CI',
+      '12-21 建 GitHub 仓库、Issues、看板，发任务包',
+      '12-23 ~ 12-27 审所有 PR、答疑、合并、部署上线',
+      '12-30 打 v1.0.0 发布，12-31 提交给老师'
+    ],
+    files:['backend/app/main.py','backend/app/security.py','backend/app/deps.py','routers/auth.py','routers/foods.py','routers/intake.py','LoginView.vue','TodayView.vue','tests/test_api.py']
+  },
+  {
+    id:'chen', letter:'B', color:'var(--chen)', name:'陈梓东', cls:'26 人工智能 1 班', role:'核心开发', hours:4, hoursText:'3 小时以上 / 周',
+    state:'todo', stateText:'待开始 · 照模板改', done:false,
+    cards:[
+      '后端：routers/users.py 实现「修改每日目标」接口（Issue #08）',
+      '后端：routers/stats.py 实现「最近 7 天统计」接口（Issue #09）',
+      '文档：docs/数据库设计.md 按模板补全 + 贴截图（Issue #10）',
+      '12-26 起协助修后端 bug'
+    ],
+    files:['routers/users.py','routers/stats.py','docs/数据库设计.md']
+  },
+  {
+    id:'he', letter:'C', color:'var(--he)', name:'何鑫培', cls:'26 人工智能 2 班', role:'核心开发', hours:4, hoursText:'3 小时以上 / 周',
+    state:'todo', stateText:'待开始 · 照模板改', done:false,
+    cards:[
+      '前端：views/FoodsView.vue 食物库页——搜索 + 分类 + 表格（Issue #11）',
+      '前端：views/SettingsView.vue 目标设置页（Issue #12，等陈梓东接口）',
+      '检查各页面的加载 / 空数据 / 报错提示并贴截图（Issue #13）'
+    ],
+    files:['views/FoodsView.vue','views/SettingsView.vue']
+  },
+  {
+    id:'luo', letter:'D', color:'var(--luo)', name:'罗巧敏', cls:'26 人工智能 2 班', role:'核心开发（兼文案）', hours:3, hoursText:'2–3 小时 / 周',
+    state:'todo', stateText:'待开始 · 照模板改', done:false,
+    cards:[
+      '前端：views/StatsView.vue 历史统计页——ECharts 柱状图（Issue #15，配置已给）',
+      '兼文案：协助答辩 PPT 美化、演示视频录制、演讲稿校对（Issue #16）'
+    ],
+    files:['views/StatsView.vue','docs/答辩PPT.pptx（协助）']
+  },
+  {
+    id:'li', letter:'E', color:'var(--li)', name:'李乐', cls:'26 人工智能 1 班', role:'核心开发', hours:1, hoursText:'1 小时以内 / 周',
+    state:'todo', stateText:'最小任务 · 30 行', done:false,
+    cards:[
+      '前端：views/RegisterView.vue 注册页——照 LoginView.vue 复制改写（Issue #14）',
+      '只改这一个文件，做完提 PR 即可'
+    ],
+    files:['views/RegisterView.vue']
+  },
+  {
+    id:'er', letter:'F', color:'var(--er)', name:'陈尔东', cls:'26 人工智能 1 班', role:'测试 / 文案', hours:2, hoursText:'1–2 小时 / 周',
+    state:'todo', stateText:'待开始 · 按清单做', done:false,
+    cards:[
+      '测试：按 docs/测试用例清单.md 逐条执行，填 docs/测试报告.md + 贴截图（Issue #17）',
+      '盯 GitHub Actions 结果，红了把报错贴给叶浩彬（Issue #18）',
+      '文案：需求说明.md、用户手册.md、答辩 PPT、演讲稿、演示视频（Issue #21–#24）'
+    ],
+    files:['docs/测试报告.md','docs/需求说明.md','docs/用户手册.md','docs/答辩PPT.pptx']
+  }
+];
+
+const DAYS = ['12-21','12-22','12-23','12-24','12-25','12-26','12-27','12-28','12-29','12-30','12-31'];
+const WEEKENDS = new Set([5,6]); // 12-26 周六、12-27 周日
+const GANTT = {
+  ye:  [{s:0,n:1,t:'立项·建仓库',k:'done'},{s:1,n:1,t:'搭好骨架',k:'done'},{s:2,n:5,t:'审PR·答疑·合并',k:'todo'},{s:7,n:1,t:'冻结',k:'support'},{s:8,n:2,t:'文档·发布',k:'todo'},{s:10,n:1,t:'提交',k:'todo'}],
+  chen:[{s:0,n:2,t:'练手·读模板',k:'support'},{s:2,n:2,t:'2个接口+数据库文档',k:'todo'},{s:5,n:1,t:'修bug',k:'support'}],
+  he:  [{s:0,n:2,t:'练手·读模板',k:'support'},{s:2,n:3,t:'食物库页 + 目标设置页',k:'todo'},{s:5,n:1,t:'修bug',k:'support'}],
+  luo: [{s:0,n:2,t:'练手·读模板',k:'support'},{s:2,n:3,t:'历史统计页',k:'todo'},{s:5,n:5,t:'文案协助：PPT·视频',k:'support'}],
+  li:  [{s:0,n:2,t:'练手·读模板',k:'support'},{s:2,n:1,t:'注册页',k:'todo'}],
+  er:  [{s:0,n:1,t:'需求初稿',k:'todo'},{s:2,n:4,t:'跑测试·填报告',k:'todo'},{s:6,n:4,t:'手册·PPT·演讲稿·视频',k:'todo'}]
+};
+
+const FILES = {
+  ye: [
+    ['done','backend/app/main.py','入口：挂路由、CORS、托管前端'],
+    ['done','backend/app/security.py','密码哈希 + JWT 生成/校验'],
+    ['done','backend/app/deps.py','get_current_user：验票认人'],
+    ['done','backend/app/routers/auth.py','注册 / 登录接口'],
+    ['done','backend/app/routers/foods.py','食物列表 / 搜索 / 分类'],
+    ['done','backend/app/routers/intake.py','今日记录 查 / 增 / 删'],
+    ['done','frontend/src/views/LoginView.vue','登录页（默认 demo/demo）'],
+    ['done','frontend/src/views/TodayView.vue','今日记录页：进度条+添加+列表'],
+    ['done','frontend/src/api.js · router · App.vue','请求封装 / 路由守卫 / 导航'],
+    ['done','backend/tests/test_api.py','pytest 12 条通过 + 2 条待组员'],
+    ['done','.github/workflows/ci.yml','CI：自动跑 pytest + 前端构建']
+  ],
+  chen: [
+    ['todo','backend/app/routers/users.py','实现 update_goal（TODO 已给 SQL）'],
+    ['todo','backend/app/routers/stats.py','实现 weekly_stats（TODO 已给思路）'],
+    ['todo','docs/数据库设计.md','按模板补全 + DB Browser 截图']
+  ],
+  he: [
+    ['todo','frontend/src/views/FoodsView.vue','食物库页：搜索 + 分类 + 表格'],
+    ['todo','frontend/src/views/SettingsView.vue','目标设置页：查看 + 修改目标']
+  ],
+  luo: [
+    ['todo','frontend/src/views/StatsView.vue','历史统计页：7 天柱状图（ECharts）'],
+    ['todo','docs/答辩PPT · 演示视频 · 演讲稿','协助陈尔东：美化 / 录制 / 校对']
+  ],
+  li: [
+    ['todo','frontend/src/views/RegisterView.vue','注册页：照 LoginView.vue 改']
+  ],
+  er: [
+    ['todo','docs/测试报告.md','按测试用例清单填结果 + 截图'],
+    ['todo','docs/需求说明.md','按提纲写：背景 / 功能 / 范围'],
+    ['todo','docs/用户手册.md','5 步上手 + 配图'],
+    ['todo','docs/答辩PPT.pptx · 演讲稿.md','按提纲做 PPT、写稿、录视频']
+  ]
+};
+
+const TODAY = [
+  ['ye','叶浩彬','建 GitHub 公开仓库 protein-management，推代码+计划，设分支保护，按计划建 Issues 和看板；再把整个「蛋白质管理 - 副本」压缩成 zip 发群里（见 00-项目启动手册.txt 第 3 章）'],
+  ['chen','陈梓东','解压群里的项目包到桌面 → 装 Git → 跑起项目 → 打开 routers/users.py、stats.py、数据库设计.md 读顶部 TODO；提第一次 PR'],
+  ['he','何鑫培','解压群里的项目包 → 装 Git → 跑起项目 → 打开 FoodsView.vue、SettingsView.vue 读注释，对照 TodayView.vue；提第一次 PR'],
+  ['luo','罗巧敏','解压群里的项目包 → 装 Git → 跑起项目 → 打开 StatsView.vue 读注释；提第一次 PR；看一下答辩PPT提纲'],
+  ['li','李乐','解压群里的项目包 → 装 Git → 跑起项目 → 打开 RegisterView.vue 和 LoginView.vue 对比看；提第一次 PR'],
+  ['er','陈尔东','解压群里的项目包 → 装 Git → 跑起项目 → 填 docs/需求说明.md 初稿、看 docs/测试用例清单.md；提第一次 PR']
+];
+
+/* ====================== 渲染 ====================== */
+let active = 'all';
+
+function el(html){ const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
+
+function renderStats(){
+  const box = document.getElementById('stats');
+  const items = [
+    ['6','名成员（5 开发 + 1 测试文案）'],
+    ['11','天：12-21 → 12-31'],
+    ['10','个后端接口（8 个已可用）'],
+    ['6','个前端页面（2 个已可用）'],
+    ['12+2','条 pytest：12 通过 + 2 待组员']
+  ];
+  box.innerHTML = items.map(([n,t]) => `<div class="stat"><b>${n}</b><span>${t}</span></div>`).join('');
+}
+
+function renderMembers(){
+  const box = document.getElementById('membersGrid');
+  box.innerHTML = '';
+  MEMBERS.forEach(m => {
+    const bars = Array.from({length:4}, (_,i) => `<i class="${i < m.hours ? 'on' : ''}"></i>`).join('');
+    const card = el(`<div class="mcard" data-owner="${m.id}" style="--mc:${m.color}">
+      <div class="mhead">
+        <div class="avatar">${m.letter}</div>
+        <div>
+          <div class="mname">${m.name}</div>
+          <div class="mcls">${m.cls}</div>
+        </div>
+        <span class="badge-state ${m.state}">${m.stateText}</span>
+      </div>
+      <div class="mtags"><span class="tag role">${m.role}</span></div>
+      <div class="hours"><span>每周投入：${m.hoursText}</span><span class="hbar">${bars}</span></div>
+      <ul class="tasklist">${m.cards.map(c => `<li class="${c.startsWith('✅') ? 'done' : ''}">${c.replace('✅ ','')}</li>`).join('')}</ul>
+      <div class="files">主要负责文件：${m.files.map(f => `<code>${f}</code>`).join('')}</div>
+    </div>`);
+    card.addEventListener('click', () => {
+      active = (active === m.id) ? 'all' : m.id;
+      applyFilter();
+    });
+    box.appendChild(card);
+  });
+}
+
+function renderGantt(){
+  const box = document.getElementById('ganttChart');
+  let head = `<div class="g-row head"><div class="g-name">成员</div>` +
+    DAYS.map((d,i) => `<div class="d ${WEEKENDS.has(i) ? 'weekend' : ''}"><b>${d}</b>${['一','二','三','四','五','六','日','一','二','三','四'][i]}</div>`).join('') +
+    `</div>`;
+  let rows = MEMBERS.map(m => {
+    const bars = GANTT[m.id].map(b => `<div class="bar ${b.k}" style="grid-column:${b.s+1} / span ${b.n}; --mc:${m.color}" title="${m.name}：${b.t}">${b.t}</div>`).join('');
+    return `<div class="g-row" data-owner="${m.id}" style="--mc:${m.color}">
+      <div class="g-name"><i></i><span>${m.name}</span></div>
+      <div class="g-track">${bars}</div>
+    </div>`;
+  }).join('');
+  box.innerHTML = head + rows;
+}
+
+function renderFilemap(){
+  const box = document.getElementById('filemapGrid');
+  box.innerHTML = MEMBERS.map(m => {
+    const rows = FILES[m.id].map(([st, path, desc]) => `<div class="frow">
+      <span class="fstate ${st}">${st === 'done' ? '已完成' : '待做'}</span>
+      <div><code>${path}</code><span class="desc">${desc}</span></div>
+    </div>`).join('');
+    return `<div class="fg" data-owner="${m.id}" style="--mc:${m.color}">
+      <h4><i></i><span>${m.name}</span><small>${m.role}</small></h4>${rows}
+    </div>`;
+  }).join('');
+}
+
+function renderToday(){
+  const box = document.getElementById('todayList');
+  box.innerHTML = TODAY.map(([id, name, text]) => {
+    const m = MEMBERS.find(x => x.id === id);
+    return `<div class="fg" data-owner="${id}" style="--mc:${m.color}">
+      <h4><i></i><span>${name}</span><small>${m.role}</small></h4>
+      <div class="frow" style="border:none"><div>${text}</div></div>
+    </div>`;
+  }).join('');
+}
+
+function applyFilter(){
+  document.querySelectorAll('[data-owner]').forEach(node => {
+    const owner = node.dataset.owner;
+    node.classList.toggle('dim', active !== 'all' && owner !== active);
+    node.classList.toggle('active', active !== 'all' && owner === active);
+  });
+  const btn = document.getElementById('clearBtn');
+  btn.classList.toggle('show', active !== 'all');
+  btn.textContent = active === 'all' ? '显示全部' : '显示全部（当前聚焦：' + MEMBERS.find(m => m.id === active).name + '）';
+  // 甘特图行也处理
+  document.querySelectorAll('.g-row[data-owner]').forEach(row => {
+    row.classList.toggle('dim', active !== 'all' && row.dataset.owner !== active);
+  });
+}
+
+document.getElementById('clearBtn').addEventListener('click', () => { active = 'all'; applyFilter(); });
+
+renderStats();
+renderMembers();
+renderGantt();
+renderFilemap();
+renderToday();
+applyFilter();
+</script>
+</body>
+</html>
