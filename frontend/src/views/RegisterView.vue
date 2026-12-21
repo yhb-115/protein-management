@@ -1,29 +1,67 @@
 <script setup>
-// =====================================================================
-// 【李乐的任务】注册页 —— Issue #14
-// 目标：和登录页长得差不多，但调用的是注册接口，注册成功后跳到登录页。
-//
-// 要用的东西：
-//   import { authApi } from '../api'
-//   await authApi.register(username.value, password.value)   // 成功返回 { id, username, message }
-//   import { useRouter } from 'vue-router'
-//   const router = useRouter();  router.push('/login')
-//
-// 实现步骤：
-//   1. 打开 src/views/LoginView.vue，整段照抄改名为 RegisterView
-//   2. 把「登录」字样改成「注册」，把 authApi.login 换成 authApi.register
-//   3. 注册成功后不需要存 token，直接 router.push('/login') 跳到登录页
-//   4. 加分项：加一个「确认密码」输入框，两次密码不一致就报错
-//   5. 路由 /register 已经配好（src/router/index.js），不用改
-// 完成后：提 PR，描述写 Closes #14 并贴截图。
-// =====================================================================
+// 注册页（李乐，Issue #14）：照着 LoginView.vue 改的
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { authApi } from '../api'
+
+const router = useRouter()
+
+const username = ref('')
+const password = ref('')
+const error = ref('')
+const loading = ref(false)
+
+async function handleRegister() {
+  error.value = ''
+  if (!username.value.trim() || !password.value) {
+    error.value = '请输入用户名和密码'
+    return
+  }
+
+  loading.value = true
+  try {
+    await authApi.register(username.value.trim(), password.value)
+    router.push('/login')
+  } catch (e) {
+    error.value = e.message
+  } finally {
+    loading.value = false
+  }
+}
 </script>
 
 <template>
   <div class="auth-page">
-    <div class="card auth-card">
-      <h1>注册</h1>
-      <p class="todo">🚧 这个页面由李乐负责实现（Issue #14）：照着 LoginView.vue 改。</p>
-    </div>
+    <form class="card auth-card" @submit.prevent="handleRegister">
+      <h1>注册账号</h1>
+      <p class="sub">注册一个新账号，开始记录每天的蛋白质</p>
+
+      <div v-if="error" class="error-box">{{ error }}</div>
+
+      <label class="field">
+        <span>用户名</span>
+        <input v-model="username" class="input" placeholder="请输入用户名" autocomplete="username" />
+      </label>
+
+      <label class="field">
+        <span>密码</span>
+        <input
+          v-model="password"
+          class="input"
+          type="password"
+          placeholder="请输入密码"
+          autocomplete="new-password"
+        />
+      </label>
+
+      <button class="btn" style="width: 100%" type="submit" :disabled="loading">
+        {{ loading ? '注册中…' : '注册' }}
+      </button>
+
+      <p class="muted" style="text-align: center; margin: 16px 0 0">
+        已有账号？
+        <router-link to="/login" style="color: var(--green-dark); font-weight: 600">去登录</router-link>
+      </p>
+    </form>
   </div>
 </template>
