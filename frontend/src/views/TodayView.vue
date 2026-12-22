@@ -10,6 +10,7 @@ import IntakeList from '../components/IntakeList.vue'
 // ---- 页面数据 ----
 const loading = ref(true)
 const error = ref('')
+const removeError = ref('')
 const items = ref([])
 const total = ref(0)
 const goal = ref(60)
@@ -18,6 +19,7 @@ const date = ref('')
 
 // ---- 添加表单 ----
 const foods = ref([])
+const foodsError = ref('')
 const selectedFoodId = ref(null)
 const weight = ref('')
 const submitting = ref(false)
@@ -52,11 +54,12 @@ async function loadToday() {
 }
 
 async function loadFoods() {
+  foodsError.value = ''
   try {
     const data = await foodApi.list()
     foods.value = data.items
   } catch (e) {
-    error.value = e.message
+    foodsError.value = e.message
   }
 }
 
@@ -88,12 +91,12 @@ async function handleAdd() {
 }
 
 async function handleRemove(id) {
-  error.value = ''
+  removeError.value = ''
   try {
     await intakeApi.remove(id)
     await loadToday()
   } catch (e) {
-    error.value = e.message
+    removeError.value = e.message
   }
 }
 
@@ -108,13 +111,14 @@ onMounted(async () => {
     <h2>今日记录 <span v-if="date" class="muted">（{{ date }}）</span></h2>
     <div v-if="error" class="error-box">{{ error }}</div>
     <p v-if="loading" class="muted">加载中…</p>
-    <ProgressBar v-else :total="total" :goal="goal" :percent="percent" />
+    <ProgressBar v-else-if="!error" :total="total" :goal="goal" :percent="percent" />
   </section>
 
   <section class="card">
     <h2>添加食物</h2>
     <div v-if="formError" class="error-box">{{ formError }}</div>
     <div v-if="formMessage" class="ok-box">{{ formMessage }}</div>
+    <div v-if="foodsError" class="error-box">食物列表没加载出来：{{ foodsError }}</div>
 
     <form class="add-row" @submit.prevent="handleAdd">
       <label class="field grow" style="margin: 0">
@@ -134,7 +138,9 @@ onMounted(async () => {
 
   <section class="card">
     <h2>今天吃了什么</h2>
+    <div v-if="removeError" class="error-box">{{ removeError }}</div>
     <p v-if="loading" class="muted">加载中…</p>
+    <p v-else-if="error" class="muted">加载失败，请稍后刷新重试</p>
     <IntakeList v-else :items="items" @remove="handleRemove" />
   </section>
 </template>
