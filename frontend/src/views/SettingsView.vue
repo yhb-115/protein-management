@@ -59,7 +59,7 @@ onMounted(() => loadMe())
     <div v-if="message" class="ok-box">{{ message }}</div>
 
     <p v-if="loading" class="muted">加载中…</p>
-    <form v-else @submit.prevent="save">
+    <form v-else-if="username" @submit.prevent="save">
       <p class="muted" style="margin-top: 0">
         当前用户：<b style="color: var(--text)">{{ username }}</b>
       </p>
