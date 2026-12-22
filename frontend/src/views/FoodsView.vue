@@ -1,38 +1,78 @@
 <script setup>
-// =====================================================================
-// 【何鑫培的任务】食物库页 —— Issue #11
-// 目标：进入页面就显示 51 种食物；可以按名称搜索、按分类筛选。
-//
-// 要用的东西（都在 src/api.js 里，已经写好）：
-//   import { foodApi } from '../api'
-//   const data = await foodApi.list(keyword.value, category.value)
-//   // data 长这样：
-//   // { total: 51,
-//   //   items: [{ id: 1, name: '牛肉(瘦)', category: '肉类及禽类', protein_per_100g: 20.3 }, ...],
-//   //   categories: ['水果类', '水产类', ...] }
-//
-// 实现步骤：
-//   1. 定义响应式变量：keyword('')、category('')、foods([])、categories([])、loading(true)、error('')
-//   2. 写 async function loadFoods()：调用 foodApi.list(...)，把结果存进 foods / categories；
-//      用 try / catch / finally，出错时把 e.message 放进 error，最后 loading = false
-//   3. onMounted(() => loadFoods()) —— 打开页面时自动加载一次
-//   4. 改下面的 <template>：把 🚧 提示换成「搜索输入框 + 分类下拉 + 搜索按钮 + 表格」
-//      （搜索框 v-model="keyword"；分类下拉 v-model="category"，用 v-for 渲染 categories，
-//        记得加一个 value="" 的「全部分类」选项；按钮 @click="loadFoods"）
-//   5. 表格列：名称 / 分类 / 每 100g 蛋白质(g)
-//      表格写法参考 src/components/IntakeList.vue；整体页面结构参考 src/views/TodayView.vue
-//
-// 遇到不会的：把这段注释整个丢给 AI 问「照这个思路给我完整代码并逐行解释」，或问叶浩彬。
-// 完成后：在自己的分支提交 → 提 PR，描述里写 Closes #11 并贴浏览器截图。
-// =====================================================================
+// 食物库页（叶浩彬，Issue #6）：顶部搜索框 + 分类下拉 + 下方表格
+// 数据来自 foodApi.list(keyword, category)：
+//   { total, items: [{ id, name, category, protein_per_100g }], categories: [...] }
+import { onMounted, ref } from 'vue'
+import { foodApi } from '../api'
+
+const keyword = ref('')
+const category = ref('')
+const foods = ref([])
+const categories = ref([])
+const loading = ref(true)
+const error = ref('')
+
+async function loadFoods() {
+  loading.value = true
+  error.value = ''
+  try {
+    const data = await foodApi.list(keyword.value, category.value)
+    foods.value = data.items
+    categories.value = data.categories
+  } catch (e) {
+    error.value = e.message
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(() => loadFoods())
 </script>
 
 <template>
   <section class="card">
     <h2>食物库</h2>
-    <p class="todo">🚧 这个页面由何鑫培负责实现（Issue #11）：搜索框 + 分类筛选 + 食物表格。</p>
-    <p class="muted" style="margin-top: 12px">
-      先用演示账号在「今日记录」页看看别人写好的页面，再回来照着改这一页。
-    </p>
+
+    <form class="add-row" style="margin-bottom: 16px" @submit.prevent="loadFoods">
+      <label class="field grow" style="margin: 0">
+        <span>按名称搜索</span>
+        <input v-model="keyword" class="input" placeholder="输入食物名称，例如：羊肉" />
+      </label>
+      <label class="field" style="margin: 0; width: 190px">
+        <span>按分类筛选</span>
+        <select v-model="category" class="input">
+          <option value="">全部分类</option>
+          <option v-for="c in categories" :key="c" :value="c">{{ c }}</option>
+        </select>
+      </label>
+      <button class="btn" type="submit" :disabled="loading">
+        {{ loading ? '加载中…' : '搜索' }}
+      </button>
+    </form>
+
+    <div v-if="error" class="error-box">{{ error }}</div>
+    <p v-if="loading" class="muted">加载中…</p>
+    <template v-else-if="!error">
+      <p v-if="foods.length === 0" class="empty">没有找到相关食物，换个关键词或分类试试</p>
+      <template v-else>
+        <table class="list">
+          <thead>
+            <tr>
+              <th>名称</th>
+              <th>分类</th>
+              <th class="num">每 100g 蛋白质(g)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="f in foods" :key="f.id">
+              <td>{{ f.name }}</td>
+              <td class="muted">{{ f.category }}</td>
+              <td class="num"><b>{{ f.protein_per_100g }}</b> g</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="muted" style="margin: 12px 0 0">共 {{ foods.length }} 种食物</p>
+      </template>
+    </template>
   </section>
 </template>
