@@ -2,6 +2,8 @@
 
 > A1 队 · 佛山职业技术学院 · 26 级人工智能 1 班 / 2 班 · 小组项目
 > 把命令行版「蛋白质管理」升级为多用户可用的 Web 系统：**记录每天吃了什么、算蛋白质、看目标进度**。
+>
+> 项目看板：[蛋白质管理系统项目看板](https://github.com/users/lile9178/projects/1/views/1)
 
 ![状态](https://img.shields.io/badge/version-v0.1.0--scaffold-brightgreen) ![Python](https://img.shields.io/badge/Python-3.13-blue) ![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688) ![Vue](https://img.shields.io/badge/Frontend-Vue%203-42b883)
 
