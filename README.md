@@ -4,8 +4,9 @@
 > 把命令行版「蛋白质管理」升级为多用户可用的 Web 系统：**记录每天吃了什么、算蛋白质、看目标进度**。
 >
 > 项目看板：[蛋白质管理系统项目看板](https://github.com/users/lile9178/projects/1/views/1)
+> 发布版本：[v1.0.0](https://github.com/yhb-115/protein-management/releases/tag/v1.0.0) · [更新日志 CHANGELOG](CHANGELOG.md) · [部署记录](docs/部署记录.md)
 
-![状态](https://img.shields.io/badge/version-v0.1.0--scaffold-brightgreen) ![Python](https://img.shields.io/badge/Python-3.13-blue) ![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688) ![Vue](https://img.shields.io/badge/Frontend-Vue%203-42b883)
+![状态](https://img.shields.io/badge/version-v1.0.0-brightgreen) ![Python](https://img.shields.io/badge/Python-3.13-blue) ![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688) ![Vue](https://img.shields.io/badge/Frontend-Vue%203-42b883)
 
 ## 项目简介
 
@@ -22,9 +23,9 @@
 |---|---|---|
 | 账号 | 注册、登录（JWT 鉴权，密码哈希存储） | ✅ 已完成 |
 | 今日记录 | 进度条、添加食物（按分类分组）、删除记录、实时总量 | ✅ 已完成 |
-| 食物库 | 51 种食物列表、关键词搜索、分类筛选 | 🚧 何鑫培开发中（Issue #11） |
-| 目标设置 | 查看用户名、修改每日蛋白质目标 | 🚧 陈梓东/何鑫培开发中（Issue #08 / #12） |
-| 历史统计 | 最近 7 天摄入量柱状图 | 🚧 陈梓东/罗巧敏开发中（Issue #09 / #15） |
+| 食物库 | 51 种食物列表、关键词搜索、分类筛选 | ✅ 已完成（#6 / PR #28） |
+| 目标设置 | 查看用户名、修改每日蛋白质目标 | ✅ 已完成（#7 / PR #29） |
+| 历史统计 | 最近 7 天摄入量柱状图 + 目标横线 + 日期列表（接入真实周统计接口） | ✅ 已完成（#10 / PR #31） |
 
 ## 技术栈
 
@@ -167,6 +168,8 @@ python -m pytest -q
 - [docs/数据库设计.md](docs/数据库设计.md)：三张表字段与关系（陈梓东完善）
 - [docs/测试用例清单.md](docs/测试用例清单.md) / [docs/测试报告.md](docs/测试报告.md)
 - [docs/需求说明.md](docs/需求说明.md) / [docs/用户手册.md](docs/用户手册.md)（陈尔东）
+- [docs/部署记录.md](docs/部署记录.md)：局域网兜底验证 + 正式公网部署记录（地址、启动步骤、在线时间）
+- [CHANGELOG.md](CHANGELOG.md)：版本更新日志（v0.1.0 脚手架版 → v1.0.0 期末发布版）
 
 ## License
 
