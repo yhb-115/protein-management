@@ -1,7 +1,7 @@
 <script setup>
 // 今日记录页（核心页面，组长 A 已写好）
 // 做的事情：显示进度条 → 选食物 + 填克数 → 点添加 → 下面列表多一条 → 可以删除
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { foodApi, intakeApi } from '../api'
 import ProgressBar from '../components/ProgressBar.vue'
 import FoodPicker from '../components/FoodPicker.vue'
@@ -25,6 +25,11 @@ const weight = ref('')
 const submitting = ref(false)
 const formMessage = ref('')
 const formError = ref('')
+
+// 用户改了选择或克数，就把上一条错误提示清掉，避免旧红字和当前输入矛盾
+watch([selectedFoodId, weight], () => {
+  if (formError.value) formError.value = ''
+})
 
 // 当前选中的食物对象（用来算预览的蛋白质）
 const selectedFood = computed(() => foods.value.find((f) => f.id === selectedFoodId.value) || null)
@@ -80,7 +85,7 @@ async function handleAdd() {
   submitting.value = true
   try {
     const data = await intakeApi.add(selectedFoodId.value, w)
-    formMessage.value = `已添加：${data.food_name} ${data.weight}g，含蛋白质 ${data.protein}g`
+    formMessage.value = `已添加：${data.food_name} ${data.weight}g，含蛋白质 ${Number(data.protein).toFixed(1)}g`
     weight.value = ''
     await loadToday() // 重新加载今日数据，进度条和列表一起刷新
   } catch (e) {
@@ -120,7 +125,7 @@ onMounted(async () => {
     <div v-if="formMessage" class="ok-box">{{ formMessage }}</div>
     <div v-if="foodsError" class="error-box">食物列表没加载出来：{{ foodsError }}</div>
 
-    <form class="add-row" @submit.prevent="handleAdd">
+    <form class="add-row" @submit.prevent="handleAdd" novalidate>
       <label class="field grow" style="margin: 0">
         <span>选择食物</span>
         <FoodPicker :foods="foods" v-model="selectedFoodId" />
