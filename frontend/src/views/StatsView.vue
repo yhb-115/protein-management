@@ -2,6 +2,7 @@
 <script setup>
 import { onMounted, onBeforeUnmount, ref } from 'vue'
 import * as echarts from 'echarts'
+import {statsApi}from "../api"
 
 const chartRef = ref(null)
 const items = ref([])
@@ -24,8 +25,20 @@ function drawChart() {
 
   const dates = items.value.map((i) => i.date.slice(5))
   const totals = items.value.map((i) => i.total_protein)
+  const hasData = totals.some(value => value > 0)
 
   chartInstance.setOption({
+  title: {
+  show: !hasData,
+  text: '最近 7 天暂无蛋白质摄入记录',
+  left: 'center',
+  top: 'middle',
+  textStyle: {
+    color: '#999',
+    fontSize: 14,
+    fontWeight: 'normal'
+  }
+},
     tooltip: {
       trigger: 'axis'
     },
@@ -57,28 +70,19 @@ function drawChart() {
   })
 }
 
-// 页面加载后先使用假数据测试
-onMounted(() => {
+// 页面加载后，从后端获取真实统计数据
+onMounted(async () => {
   try {
-    const fake = {
-      items: [
-        { date: '2026-12-19', total_protein: 35 },
-        { date: '2026-12-20', total_protein: 48 },
-        { date: '2026-12-21', total_protein: 22 },
-        { date: '2026-12-22', total_protein: 61 },
-        { date: '2026-12-23', total_protein: 40 },
-        { date: '2026-12-24', total_protein: 52 },
-        { date: '2026-12-25', total_protein: 41 }
-      ],
-      goal: 60
-    }
+    const data = await statsApi.weekly()
 
-    items.value = fake.items
-    goal.value = fake.goal
+    items.value = data.items || []
+    goal.value = data.goal ?? 60
 
+    // 绘制真实数据图表
     drawChart()
   } catch (e) {
-    error.value = e.message
+    console.error('历史统计加载失败：', e)
+    error.value = '历史统计数据加载失败，请检查后端服务是否正常运行。'
   } finally {
     loading.value = false
   }
